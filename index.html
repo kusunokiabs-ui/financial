@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="損益・貸借データから収益性、安全性、効率性を可視化する財務分析ダッシュボード">
+<title>FINANCE / 財務分析ダッシュボード</title>
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--ink:#18232d;--muted:#71808d;--line:#e5eaee;--navy:#17364b;--teal:#168b83;--blue:#477ca5;--red:#c45d58;--gold:#b58a43;--shadow:0 8px 28px #2337470b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif}
+header{background:var(--navy);color:white;padding:22px max(24px,calc((100% - 1380px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:18px;font-weight:750;letter-spacing:.16em}.brand small{display:block;font-size:10px;font-weight:500;letter-spacing:.22em;opacity:.65}
+.header-right{display:flex;align-items:center;gap:12px;color:#d7e1e8;font-size:12px}
+main{max-width:1380px;margin:26px auto;padding:0 24px 60px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:24px;letter-spacing:.02em;margin:0 0 4px}.sub{color:var(--muted);font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.file-btn{border:1px solid var(--line);background:white;color:var(--ink);padding:9px 13px;border-radius:8px;font:600 12px inherit;cursor:pointer;transition:.15s}
+button:hover,.file-btn:hover{border-color:#9aaab5;transform:translateY(-1px)}button.primary{background:var(--teal);border-color:var(--teal);color:white}
+button.dark{background:var(--navy);color:white;border-color:var(--navy)}
+input[type=file]{display:none}
+.tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tab{border:0;background:transparent;border-radius:0;padding:11px 16px;color:var(--muted);border-bottom:2px solid transparent}.tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px;box-shadow:var(--shadow)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}.section-head h2{font-size:15px;margin:0}.eyebrow{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}.two{grid-template-columns:1.25fr 1fr;margin-bottom:14px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metric{padding:17px 18px;position:relative;overflow:hidden}.metric:after{content:"";position:absolute;width:5px;left:0;top:0;bottom:0;background:var(--accent,var(--teal))}
+.metric-label{color:var(--muted);font-size:11px}.metric-value{font-size:27px;font-weight:750;letter-spacing:-.04em;margin:5px 0}.metric-foot{font-size:11px;color:var(--muted)}.positive{color:var(--teal)}.negative{color:var(--red)}
+.chart{width:100%;height:220px;display:block}.legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:8px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.insight{border-left:3px solid var(--teal);background:#f1f8f7;padding:12px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:12px}.insight.warn{border-left-color:var(--gold);background:#fbf7ef}.insight.risk{border-left-color:var(--red);background:#fbf2f1}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--muted);font-weight:600;background:#f8fafb}th,td{padding:10px 11px;border-bottom:1px solid var(--line)}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td input{width:100%;min-width:90px;text-align:right;border:1px solid transparent;background:transparent;border-radius:5px;padding:5px;color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}td input:focus{outline:1px solid var(--teal);background:white}
+.ratio{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.ratio:last-child{border:0}.ratio strong{font-size:15px}.ratio small{display:block;color:var(--muted);font-size:10px}
+.bartrack{height:7px;background:#edf1f3;border-radius:9px;overflow:hidden;margin-top:7px}.barfill{height:100%;border-radius:9px;background:var(--teal)}
+.editor-note{font-size:11px;color:var(--muted);margin-top:12px}.hidden{display:none!important}.period-select{padding:8px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink)}
+footer{text-align:center;color:#98a4ad;font-size:10px;padding:22px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr}}
+@media(max-width:560px){main{padding:0 13px 35px;margin-top:16px}header{padding:16px}.header-right{display:none}.kpis{gap:8px}.metric{padding:13px}.metric-value{font-size:21px}.panel{padding:14px}.tab{padding:10px 9px;font-size:11px}h1{font-size:20px}}
+</style></head>
+<body>
+<header><div class="brand">FINANCE <small>FINANCIAL INTELLIGENCE / 財務分析</small></div><div class="header-right"><span>●</span> ローカル分析モード　|　入力データはこのブラウザ内に保存</div></header>
+<main>
+<div class="toolbar"><div><h1>財務分析ダッシュボード</h1><div class="sub">財務諸表を、経営判断につながるインサイトへ。</div></div><div class="actions"><label class="file-btn" for="csvFile">CSVを読み込む</label><input id="csvFile" type="file" accept=".csv,text/csv"><button id="resetBtn">サンプルに戻す</button><button class="primary" id="exportBtn">分析レポートをCSV出力</button></div></div>
+<div class="tabs"><button class="tab active" data-tab="overview">サマリー</button><button class="tab" data-tab="details">財務データ入力</button><button class="tab" data-tab="ratios">財務指標分析</button></div>
+<section id="overview">
+<div class="grid kpis" id="kpis"></div>
+<div class="grid two">
+<div class="panel"><div class="section-head"><div><div class="eyebrow">PERFORMANCE</div><h2>売上・営業利益の推移</h2></div><span class="sub">単位：百万円</span></div><svg class="chart" id="trendChart" viewBox="0 0 620 220" role="img" aria-label="売上と営業利益の推移"></svg><div class="legend"><span><i class="dot" style="background:#477ca5"></i>売上高</span><span><i class="dot" style="background:#168b83"></i>営業利益</span></div></div>
+<div class="panel"><div class="section-head"><div><div class="eyebrow">PROFITABILITY</div><h2>収益性の推移</h2></div></div><svg class="chart" id="marginChart" viewBox="0 0 460 220" role="img" aria-label="利益率の推移"></svg><div class="legend"><span><i class="dot" style="background:#168b83"></i>営業利益率</span><span><i class="dot" style="background:#b58a43"></i>経常利益率</span></div></div>
+</div>
+<div class="grid two">
+<div class="panel"><div class="section-head"><div><div class="eyebrow">KEY FINDINGS</div><h2>財務ハイライト</h2></div></div><div id="insights"></div></div>
+<div class="panel"><div class="section-head"><div><div class="eyebrow">BALANCE</div><h2>直近年度の財政状態</h2></div><span class="sub">単位：百万円</span></div><div id="balanceView"></div></div>
+</div>
+</section>
+<section id="details" class="hidden">
+<div class="panel"><div class="section-head"><div><div class="eyebrow">DATA INPUT</div><h2>財務データ</h2></div><span class="sub">金額単位：百万円（数値を直接編集できます）</span></div><div style="overflow-x:auto"><table id="dataTable"></table></div><div class="editor-note">※ CSV読み込みは「年度,売上高,売上原価,販管費,営業利益,経常利益,当期純利益,現預金,売掛金,棚卸資産,流動資産,固定資産,総資産,流動負債,固定負債,純資産」の列名に対応します。空欄項目は自動補完されません。</div></div>
+</section>
+<section id="ratios" class="hidden">
+<div class="grid three">
+<div class="panel"><div class="section-head"><div><div class="eyebrow">PROFITABILITY</div><h2>収益性</h2></div></div><div id="profitRatios"></div></div>
+<div class="panel"><div class="section-head"><div><div class="eyebrow">SAFETY</div><h2>安全性</h2></div></div><div id="safetyRatios"></div></div>
+<div class="panel"><div class="section-head"><div><div class="eyebrow">EFFICIENCY</div><h2>効率性</h2></div></div><div id="efficiencyRatios"></div></div>
+</div>
+<div class="panel" style="margin-top:14px"><div class="section-head"><div><div class="eyebrow">DEFINITIONS</div><h2>指標の見方</h2></div></div><div class="grid three" id="definitions"></div></div>
+</section>
+</main><footer>FINANCE ANALYSIS TOOL · データは端末内で処理され、外部サーバーへ送信されません。分析結果は経営判断の参考情報です。</footer>
+<script>
+const fields=[
+['revenue','売上高'],['cogs','売上原価'],['sga','販管費'],['operatingProfit','営業利益'],['ordinaryProfit','経常利益'],['netProfit','当期純利益'],
+['cash','現預金'],['receivables','売掛金'],['inventory','棚卸資産'],['currentAssets','流動資産'],['fixedAssets','固定資産'],['assets','総資産'],['currentLiabilities','流動負債'],['fixedLiabilities','固定負債'],['equity','純資産']
+];
+const sample=[
+{year:'2023年度',revenue:120,cogs:54,sga:48,operatingProfit:18,ordinaryProfit:17,netProfit:11,cash:24,receivables:18,inventory:8,currentAssets:58,fixedAssets:42,assets:100,currentLiabilities:30,fixedLiabilities:25,equity:45},
+{year:'2024年度',revenue:138,cogs:61,sga:53,operatingProfit:24,ordinaryProfit:23,netProfit:15,cash:29,receivables:21,inventory:9,currentAssets:68,fixedAssets:47,assets:115,currentLiabilities:32,fixedLiabilities:27,equity:56},
+{year:'2025年度',revenue:156,cogs:68,sga:59,operatingProfit:29,ordinaryProfit:28,netProfit:19,cash:36,receivables:24,inventory:10,currentAssets:79,fixedAssets:51,assets:130,currentLiabilities:35,fixedLiabilities:27,equity:68}
+];
+let data=JSON.parse(localStorage.getItem('financeData')||'null')||sample.map(x=>({...x}));
+const fmt=(n,d=1)=>Number.isFinite(n)?n.toLocaleString('ja-JP',{maximumFractionDigits:d}):'—';
+const pct=n=>Number.isFinite(n)?fmt(n,1)+'%':'—';
+const last=()=>data[data.length-1]||{};
+const safe=(a,b)=>b? a/b*100:NaN;
+const save=()=>localStorage.setItem('financeData',JSON.stringify(data));
+function render(){
+ const x=last(),prev=data[data.length-2]||{}, growth=safe(x.revenue-prev.revenue,prev.revenue);
+ const kpis=[['売上高',x.revenue,'百万円',growth,'#477ca5'],['営業利益',x.operatingProfit,'百万円',safe(x.operatingProfit,x.revenue),'#168b83'],['営業利益率',safe(x.operatingProfit,x.revenue),'%',null,'#b58a43'],['自己資本比率',safe(x.equity,x.assets),'%',null,'#17364b']];
+ document.getElementById('kpis').innerHTML=kpis.map((k,i)=>'<div class="panel metric" style="--accent:'+k[4]+'"><div class="metric-label">'+k[0]+'</div><div class="metric-value">'+fmt(k[1])+(k[2]==='%'?'%':'')+'</div><div class="metric-foot">'+(i===0?(Number.isFinite(growth)?'前年度比 '+(growth>=0?'+':'')+pct(growth):'比較データなし'):i===1?'営業利益 / 売上高 '+pct(k[3]):i===2?'営業利益 ÷ 売上高':'純資産 ÷ 総資産')+'</div></div>').join('');
+ drawTrend();drawMargins();drawInsights();drawBalance();drawTable();drawRatios();
+}
+function drawTrend(){
+ const svg=document.getElementById('trendChart'),max=Math.max(1,...data.map(d=>d.revenue))*1.12,base=185,top=15,h=base-top,w=560,left=40,step=w/Math.max(1,data.length);
+ let s='';[0,.25,.5,.75,1].forEach(t=>{let y=base-h*t;s+='<line x1="35" x2="610" y1="'+y+'" y2="'+y+'" stroke="#edf1f3"/><text x="28" y="'+(y+4)+'" text-anchor="end" fill="#8b98a2" font-size="10">'+fmt(max*t,0)+'</text>'});
+ data.forEach((d,i)=>{let x=left+i*step+step*.22,bw=Math.min(46,step*.55),bh=d.revenue/max*h,ph=Math.max(0,d.operatingProfit/max*h);s+='<rect x="'+x+'" y="'+(base-bh)+'" width="'+bw+'" height="'+bh+'" rx="4" fill="#477ca5" opacity=".85"><title>'+d.year+' 売上 '+d.revenue+'</title></rect><rect x="'+(x+bw*.55)+'" y="'+(base-ph)+'" width="'+(bw*.45)+'" height="'+ph+'" rx="3" fill="#168b83"/><text x="'+(x+bw/2)+'" y="205" text-anchor="middle" fill="#71808d" font-size="10">'+d.year.replace('年度','')+'</text>'});svg.innerHTML=s;
+}
+function linePath(vals,max,w,h,left,top){return vals.map((v,i)=>(i?'L':'M')+(left+i*w/Math.max(1,vals.length-1))+','+(top+h-(v/max*h))).join(' ')}
+function drawMargins(){
+ const svg=document.getElementById('marginChart'),a=data.map(d=>safe(d.operatingProfit,d.revenue)),b=data.map(d=>safe(d.ordinaryProfit,d.revenue)),max=Math.max(10,...a,...b)*1.2,w=400,h=155,l=35,t=15;
+ let s='';[0,.5,1].forEach(v=>{let y=t+h-h*v;s+='<line x1="30" x2="445" y1="'+y+'" y2="'+y+'" stroke="#edf1f3"/><text x="24" y="'+(y+4)+'" text-anchor="end" fill="#8b98a2" font-size="10">'+fmt(max*v,0)+'%</text>'});
+ s+='<path d="'+linePath(a,max,w,h,l,t)+'" fill="none" stroke="#168b83" stroke-width="3" stroke-linecap="round"/><path d="'+linePath(b,max,w,h,l,t)+'" fill="none" stroke="#b58a43" stroke-width="2.5" stroke-linecap="round"/>';
+ [a,b].forEach((arr,j)=>arr.forEach((v,i)=>{let cx=l+i*w/Math.max(1,arr.length-1),cy=t+h-v/max*h;s+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="'+(j?'#b58a43':'#168b83')+'"/>'}));
+ data.forEach((d,i)=>s+='<text x="'+(l+i*w/Math.max(1,data.length-1))+'" y="200" text-anchor="middle" fill="#71808d" font-size="10">'+d.year.replace('年度','')+'</text>');svg.innerHTML=s;
+}
+function drawInsights(){
+ const x=last(),prev=data[data.length-2]||{},op=safe(x.operatingProfit,x.revenue),equ=safe(x.equity,x.assets),cr=safe(x.currentAssets,x.currentLiabilities),growth=safe(x.revenue-prev.revenue,prev.revenue);
+ let a=[];
+ a.push('<div class="insight '+(growth<0?'risk':'')+'"><b>売上成長：</b>'+ (Number.isFinite(growth)?'前年度比 '+(growth>=0?'+':'')+pct(growth):'比較可能な年度データがありません')+'。売上規模の変化を確認しましょう。</div>');
+ a.push('<div class="insight '+(op<5?'risk':op<10?'warn':'')+'"><b>営業利益率：</b>'+pct(op)+'。'+(op>=10?'本業で一定の利益率を確保しています。':op>=5?'原価率・販管費率の推移を確認すると改善余地を把握できます。':'利益率の低下要因を、粗利と販管費に分けて確認しましょう。')+'</div>');
+ a.push('<div class="insight '+(equ<20?'risk':equ<40?'warn':'')+'"><b>自己資本比率：</b>'+pct(equ)+'。'+(equ>=40?'自己資本が総資産に占める割合は比較的高い水準です。':equ>=20?'借入依存度や利益蓄積の推移も合わせて確認しましょう。':'財務レバレッジと資金繰りの確認が重要です。')+'</div>');
+ a.push('<div class="insight '+(cr<100?'risk':cr<150?'warn':'')+'"><b>流動比率：</b>'+pct(cr)+'。'+(cr>=150?'短期支払能力には一定の余裕があります。':cr>=100?'流動資産と流動負債の構成を確認しましょう。':'短期的な資金繰りに注意が必要な可能性があります。')+'</div>');
+ document.getElementById('insights').innerHTML=a.join('');
+}
+function drawBalance(){
+ const x=last(),items=[['流動資産',x.currentAssets,'#168b83'],['固定資産',x.fixedAssets,'#477ca5'],['流動負債',x.currentLiabilities,'#b58a43'],['固定負債',x.fixedLiabilities,'#c68a66'],['純資産',x.equity,'#17364b']],max=Math.max(1,...items.map(i=>i[1]));
+ document.getElementById('balanceView').innerHTML=items.map(i=>'<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>'+i[0]+'</span><b>'+fmt(i[1])+'</b></div><div class="bartrack"><div class="barfill" style="width:'+Math.max(0,i[1]/max*100)+'%;background:'+i[2]+'"></div></div></div>').join('');
+}
+function drawTable(){
+ const table=document.getElementById('dataTable');table.innerHTML='<thead><tr><th>項目</th>'+data.map(d=>'<th class="num">'+d.year+'</th>').join('')+'</tr></thead><tbody>'+fields.map(([key,label])=>'<tr><td>'+label+'</td>'+data.map((d,i)=>'<td><input type="number" step="any" data-i="'+i+'" data-key="'+key+'" value="'+(d[key]??'')+'"></td>').join('')+'</tr>').join('')+'</tbody>';
+ table.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{let el=e.target;data[+el.dataset.i][el.dataset.key]=Number(el.value);save();render()}));
+}
+function ratioRow(name,value,desc){return '<div class="ratio"><div><b>'+name+'</b><small>'+desc+'</small></div><strong>'+value+'</strong></div>'}
+function drawRatios(){
+ const x=last(),op=safe(x.operatingProfit,x.revenue),gross=safe(x.revenue-x.cogs,x.revenue),net=safe(x.netProfit,x.revenue);
+ document.getElementById('profitRatios').innerHTML=ratioRow('売上総利益率',pct(gross),'（売上高 − 売上原価）÷ 売上高')+ratioRow('営業利益率',pct(op),'営業利益 ÷ 売上高')+ratioRow('経常利益率',pct(safe(x.ordinaryProfit,x.revenue)),'経常利益 ÷ 売上高')+ratioRow('当期純利益率',pct(net),'当期純利益 ÷ 売上高');
+ document.getElementById('safetyRatios').innerHTML=ratioRow('自己資本比率',pct(safe(x.equity,x.assets)),'純資産 ÷ 総資産')+ratioRow('流動比率',pct(safe(x.currentAssets,x.currentLiabilities)),'流動資産 ÷ 流動負債')+ratioRow('固定比率',pct(safe(x.fixedAssets,x.equity)),'固定資産 ÷ 純資産')+ratioRow('負債比率',pct(safe(x.currentLiabilities+x.fixedLiabilities,x.equity)),'負債合計 ÷ 純資産');
+ document.getElementById('efficiencyRatios').innerHTML=ratioRow('総資産回転率',fmt(x.assets?x.revenue/x.assets:NaN,2)+'回','売上高 ÷ 総資産')+ratioRow('売上債権回転率',fmt(x.receivables?x.revenue/x.receivables:NaN,2)+'回','売上高 ÷ 売掛金（簡易）')+ratioRow('棚卸資産回転率',fmt(x.inventory?x.cogs/x.inventory:NaN,2)+'回','売上原価 ÷ 棚卸資産')+ratioRow('現預金比率',pct(safe(x.cash,x.currentLiabilities)),'現預金 ÷ 流動負債');
+ const defs=[['収益性','売上に対してどれだけ利益を生み出せているかを確認します。'],['安全性','短期・長期の支払能力や、返済負担に対する資本の厚みを確認します。'],['効率性','保有する資産をどれだけ効率よく売上につなげているかを確認します。']];
+ document.getElementById('definitions').innerHTML=defs.map(d=>'<div><b>'+d[0]+'</b><p class="sub">'+d[1]+'</p></div>').join('');
+}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));['overview','details','ratios'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==btn.dataset.tab))}));
+document.getElementById('resetBtn').addEventListener('click',()=>{if(confirm('入力データをサンプルデータに置き換えますか？')){data=sample.map(x=>({...x}));save();render()}});
+document.getElementById('csvFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;const text=await file.text();const rows=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(r=>r.split(',').map(c=>c.trim().replace(/^"|"$/g,'')));const headers=rows.shift();const map={'年度':'year','売上高':'revenue','売上原価':'cogs','販管費':'sga','営業利益':'operatingProfit','経常利益':'ordinaryProfit','当期純利益':'netProfit','現預金':'cash','売掛金':'receivables','棚卸資産':'inventory','流動資産':'currentAssets','固定資産':'fixedAssets','総資産':'assets','流動負債':'currentLiabilities','固定負債':'fixedLiabilities','純資産':'equity'};const parsed=rows.filter(r=>r.length>1).map(r=>{let o={};headers.forEach((h,i)=>{let k=map[h];if(k)o[k]=k==='year'?r[i]:Number(r[i])});return o}).filter(o=>o.year);if(!parsed.length){alert('CSVを読み込めませんでした。READMEの列名を確認してください。');return}data=parsed;save();render();alert(parsed.length+'年度分のデータを読み込みました。');e.target.value=''});
+document.getElementById('exportBtn').addEventListener('click',()=>{const rows=[['年度',...fields.map(f=>f[1])],...data.map(d=>[d.year,...fields.map(f=>d[f[0]]??'')])];const csv='\uFEFF'+rows.map(r=>r.join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='financial-analysis.csv';a.click();URL.revokeObjectURL(a.href)});
+render();
+</script></body></html>
