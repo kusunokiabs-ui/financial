@@ -14,7 +14,7 @@
 <body>
 <header><div class="brand">FINANCE<small>FINANCIAL INTELLIGENCE / 財務分析</small></div><div class="status">● ブラウザ内でデータ処理・保存</div></header>
 <main>
-<div class="top"><div><h1>財務分析ダッシュボード</h1><div class="sub">PL・BS・CFを横断し、収益性・安全性・資金創出力を可視化します。</div></div><div class="actions"><label class="filelabel" for="csvFile">CSVを読み込む</label><input id="csvFile" type="file" accept=".csv,text/csv"><button id="sampleBtn">サンプルに戻す</button><button class="primary" id="exportBtn">分析データをCSV出力</button></div></div>
+<div class="top"><div><h1>財務分析ダッシュボード</h1><div class="sub">PL・BS・CFを横断し、収益性・安全性・資金創出力を可視化します。</div></div><div class="actions"><a href="search.html" style="display:inline-block;border:1px solid #d6e0e3;border-radius:8px;padding:9px 13px;color:#fff;text-decoration:none;font-size:12px;font-weight:600">在庫・売上検索</a><label class="filelabel" for="csvFile">CSVを読み込む</label><input id="csvFile" type="file" accept=".csv,text/csv"><button id="sampleBtn">サンプルに戻す</button><button class="primary" id="exportBtn">分析データをCSV出力</button></div></div>
 <div class="tabs"><button class="tab active" data-view="overview">サマリー</button><button class="tab" data-view="statements">財務データ</button><button class="tab" data-view="diagnosis">経営診断</button><button class="tab" data-view="forecast">業績予測</button></div>
 <section class="view active" id="overview">
 <div class="grid kpis" id="kpis"></div>
