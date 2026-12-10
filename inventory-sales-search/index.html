@@ -44,7 +44,7 @@ main{max-width:1480px;margin:24px auto;padding:0 22px 48px}.intro{display:flex;j
   <div class="panelhead"><h2>② 検索条件</h2><span class="hint">複数条件を指定すると、すべてに一致するデータを表示します。</span></div>
   <div class="searchrow"><select id="globalField" class="control"><option value="__all">すべての項目</option></select><input id="globalSearch" class="control" placeholder="キーワードを入力（部分一致）"><button class="btn primary" id="searchBtn">検索する</button></div>
   <div class="master-pickers" id="masterPickers">
- <div class="master-picker hidden" id="salesDatePickerArea"><label for="salesDateSearch">売上日（例：12/1）</label><input id="salesDateSearch" class="control" type="text" inputmode="numeric" placeholder="例：12/1"></div>
+ <div class="master-picker hidden" id="salesDatePickerArea"><label for="salesDateFrom">売上日（開始日）</label><input id="salesDateFrom" class="control" type="text" inputmode="numeric" placeholder="例：12/1"><label for="salesDateTo" style="margin-top:7px">売上日（終了日）</label><input id="salesDateTo" class="control" type="text" inputmode="numeric" placeholder="例：12/31"></div>
  <div class="master-picker" id="customerPickerArea"><label for="customerSelect">得意先名</label><select id="customerSelect" class="control"><option value="">すべての得意先</option></select></div>
  <div class="master-picker" id="deliveryPickerArea"><label for="deliverySelect">納入先名</label><select id="deliverySelect" class="control"><option value="">すべての納入先</option></select></div>
  <div class="master-picker" id="warehousePickerArea"><label for="warehouseSelect">明細倉庫名</label><select id="warehouseSelect" class="control"><option value="">すべての倉庫</option></select></div>
@@ -132,8 +132,8 @@ function dateMatches(value,query){
  if(wanted&&actual)return wanted.month===actual.month&&wanted.day===actual.day&&(!wanted.year||wanted.year===actual.year);
  return fmt(value).toLocaleLowerCase().includes(q.toLocaleLowerCase());
 }
-function normalizeSalesDateInput(){
- const input=$('salesDateSearch'),raw=input.value.trim();
+function normalizeSalesDateInput(inputId){
+ const input=$(inputId),raw=input.value.trim();
  if(!raw)return;
  const parsed=parseDateParts(raw);
  if(!parsed||parsed.month<1||parsed.month>12||parsed.day<1||parsed.day>31)return;
@@ -147,6 +147,17 @@ function normalizeSalesDateInput(){
  const test=new Date(year,parsed.month-1,parsed.day);
  if(test.getFullYear()!==year||test.getMonth()!==parsed.month-1||test.getDate()!==parsed.day)return;
  input.value=year+'/'+String(parsed.month).padStart(2,'0')+'/'+String(parsed.day).padStart(2,'0');
+}
+function dateRangeMatches(value,fromValue,toValue){
+ const actual=parseDateParts(value);
+ if(!actual)return false;
+ const key=d=>d.year*10000+d.month*100+d.day;
+ const actualKey=key(actual);
+ const from=fromValue.trim()?parseDateParts(fromValue):null;
+ const to=toValue.trim()?parseDateParts(toValue):null;
+ if(from&&actualKey<key(from))return false;
+ if(to&&actualKey>key(to))return false;
+ return true;
 }
 function buildMasterPickers(){
  const dateArea=$('salesDatePickerArea');
@@ -197,8 +208,8 @@ function runSearch(){
   const zeroOk=!(state.kind==='stock'&&state.excludeZero&&zeroCol&&showNum(r[zeroCol])===0);
   const globalOk=!keyword||(gfield==='__all'?fields.some(c=>fmt(r[c]).toLocaleLowerCase().includes(keyword)):fmt(r[gfield]).toLocaleLowerCase().includes(keyword));
   const masterOk=masterPickerDefs.every(def=>{const select=$(def.id+'Select'),selected=select.value,field=select.dataset.field;return !selected||!field||fmt(r[field])===selected});
-  const dateCol=findSalesDateColumn(),dateQuery=state.kind==='sales'?$('salesDateSearch').value.trim():'';
-  const dateOk=!dateQuery||(dateCol&&dateMatches(r[dateCol],dateQuery));
+  const dateCol=findSalesDateColumn(),dateFrom=state.kind==='sales'?$('salesDateFrom').value.trim():'',dateTo=state.kind==='sales'?$('salesDateTo').value.trim():'';
+  const dateOk=!(dateFrom||dateTo)||(dateCol&&dateRangeMatches(r[dateCol],dateFrom,dateTo));
   return zeroOk&&globalOk&&masterOk&&dateOk&&state.filters.every(f=>matches(r[f.field],f));
  });
  if(state.sortKey){const k=state.sortKey;result.sort((a,b)=>{const x=a[k],y=b[k],nx=showNum(x),ny=showNum(y);let cmp=Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:fmt(x).localeCompare(fmt(y),'ja');return cmp*state.sortDir})}
@@ -217,7 +228,7 @@ function renderTable(){
  $('pageLabel').textContent=state.page+' / '+pages;$('prevPage').disabled=state.page<=1;$('nextPage').disabled=state.page>=pages;$('exportBtn').disabled=!result.length;
 }
 function resetSearchConditions(){
- $('globalSearch').value='';$('globalField').value='__all';$('salesDateSearch').value='';
+ $('globalSearch').value='';$('globalField').value='__all';$('salesDateFrom').value='';$('salesDateTo').value='';
  masterPickerDefs.forEach(def=>$(def.id+'Select').value='');
  state.filters=[];state.excludeZero=false;$('excludeZero').checked=false;
  renderFilters();runSearch();
@@ -230,9 +241,11 @@ $('clearStock').addEventListener('click',()=>clearData('stock'));
 $('clearSales').addEventListener('click',()=>clearData('sales'));
 $('excludeZero').addEventListener('change',e=>{state.excludeZero=e.target.checked;runSearch()});
 masterPickerDefs.forEach(def=>$(def.id+'Select').addEventListener('change',runSearch));
-$('salesDateSearch').addEventListener('input',runSearch);
-$('salesDateSearch').addEventListener('change',()=>{normalizeSalesDateInput();runSearch()});
-$('salesDateSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){normalizeSalesDateInput();runSearch();$('salesDateSearch').blur()}});
+['salesDateFrom','salesDateTo'].forEach(id=>{
+ $(id).addEventListener('input',runSearch);
+ $(id).addEventListener('change',()=>{normalizeSalesDateInput(id);runSearch()});
+ $(id).addEventListener('keydown',e=>{if(e.key==='Enter'){normalizeSalesDateInput(id);runSearch();$(id).blur()}});
+});
 $('addFilter').addEventListener('click',()=>{if(!cols().length){alert('先にデータファイルを読み込んでください。');return}state.filters.push({field:cols()[0],op:'contains',value:''});renderFilters()});
 $('searchBtn').addEventListener('click',runSearch);$('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});
 $('resetFilters').addEventListener('click',resetSearchConditions);
