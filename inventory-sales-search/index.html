@@ -14,7 +14,7 @@ main{max-width:1480px;margin:24px auto;padding:0 22px 48px}.intro{display:flex;j
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.btn,.filebtn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:9px 13px;font:600 12px inherit;cursor:pointer}.btn:hover,.filebtn:hover{border-color:#9aafb5}.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}.btn:disabled{opacity:.4;cursor:not-allowed}input[type=file]{display:none}
 .tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);margin:18px 0;overflow:auto}.tab{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);padding:11px 17px;white-space:nowrap;font-weight:700;cursor:pointer}.tab.active{color:var(--teal);border-bottom-color:var(--teal)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.stat{padding:13px 16px}.stat span{display:block;font-size:10px;color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:3px}.panel{padding:17px;margin-bottom:14px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panelhead h2{font-size:13px;margin:0}.hint{font-size:10px;color:var(--muted)}
-.uploads{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload{border:1px dashed #bdcbce;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.upload strong{font-size:12px;display:block}.upload small{font-size:10px;color:var(--muted)}.upload .filebtn{white-space:nowrap}.status{font-size:10px;color:var(--teal);margin-top:3px}
+.uploads{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload{border:1px dashed #bdcbce;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.upload strong{font-size:12px;display:block}.upload small{font-size:10px;color:var(--muted)}.upload .filebtn{white-space:nowrap}.status{font-size:10px;color:var(--teal);margin-top:3px}.upload-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.upload-meta{font-size:10px;color:var(--muted);margin-top:3px}
 .searchrow{display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(180px,2fr) auto;gap:9px;align-items:center}.control,select{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:10px 11px;font:12px inherit;min-width:0}.control:focus,select:focus{outline:2px solid #187f7833;border-color:var(--teal)}
 .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.filter{display:grid;grid-template-columns:minmax(0,1fr) 105px minmax(0,1.1fr) 28px;gap:6px;align-items:center}.filter button{border:0;background:#f3f6f6;border-radius:6px;color:#65757c;cursor:pointer;height:34px}.filter select,.filter input{font-size:11px;padding:8px}.filter-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.count{font-size:12px;color:var(--muted)}.count strong{font-size:18px;color:var(--ink);margin-right:4px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:62vh}table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:11px}th,td{padding:9px 11px;border-bottom:1px solid var(--line);border-right:1px solid #edf1f1;text-align:left;white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis}th{position:sticky;top:0;background:#f2f6f6;color:#53666e;font-weight:700;z-index:2;cursor:pointer}th:hover{color:var(--teal)}td.num{text-align:right;font-variant-numeric:tabular-nums}tbody tr:hover td{background:#f6faf9}tbody tr:last-child td{border-bottom:0}.empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:12px}.pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.pages{display:flex;align-items:center;gap:7px}.pages select{width:auto;padding:6px}.notice{font-size:10px;color:var(--muted);margin-top:10px;line-height:1.7}.hidden{display:none!important}
@@ -34,8 +34,8 @@ main{max-width:1480px;margin:24px auto;padding:0 22px 48px}.intro{display:flex;j
  <section class="panel">
   <div class="panelhead"><h2>① データファイルを読み込む</h2><span class="hint">.xlsx / .xls / .csv 対応</span></div>
   <div class="uploads">
-   <div class="upload"><div><strong>在庫数データ</strong><small id="stockFile">ファイル未選択</small><div class="status" id="stockStatus"></div></div><label class="filebtn" for="stockInput">ファイルを選択</label><input id="stockInput" type="file" accept=".xlsx,.xls,.csv"></div>
-   <div class="upload"><div><strong>売上明細データ</strong><small id="salesFile">ファイル未選択</small><div class="status" id="salesStatus"></div></div><label class="filebtn" for="salesInput">ファイルを選択</label><input id="salesInput" type="file" accept=".xlsx,.xls,.csv"></div>
+   <div class="upload"><div><strong>在庫数データ</strong><small id="stockFile">ファイル未選択</small><div class="status" id="stockStatus"></div><div class="upload-meta" id="stockUpdated">最終更新日：—</div></div><div class="upload-actions"><label class="filebtn" for="stockInput">ファイルを追加</label><button class="btn" id="clearStock" type="button">データをクリア</button><input id="stockInput" type="file" accept=".xlsx,.xls,.csv"></div></div>
+   <div class="upload"><div><strong>売上明細データ</strong><small id="salesFile">ファイル未選択</small><div class="status" id="salesStatus"></div><div class="upload-meta" id="salesUpdated">最終更新日：—</div></div><div class="upload-actions"><label class="filebtn" for="salesInput">ファイルを追加</label><button class="btn" id="clearSales" type="button">データをクリア</button><input id="salesInput" type="file" accept=".xlsx,.xls,.csv"></div></div>
   </div>
   <div class="notice">※ ファイルはこの画面内で処理され、外部サーバーへ送信されません。ページを再読み込みするとデータは消えるため、必要な場合はファイルを再度読み込んでください。</div>
  </section>
@@ -43,7 +43,7 @@ main{max-width:1480px;margin:24px auto;padding:0 22px 48px}.intro{display:flex;j
  <section class="panel">
   <div class="panelhead"><h2>② 検索条件</h2><span class="hint">複数条件を指定すると、すべてに一致するデータを表示します。</span></div>
   <div class="searchrow"><select id="globalField" class="control"><option value="__all">すべての項目</option></select><input id="globalSearch" class="control" placeholder="キーワードを入力（部分一致）"><button class="btn primary" id="searchBtn">検索する</button></div>
-  <div id="filters" class="filters"></div>
+  <div id="filters" class="filters"></div><div id="stockZeroControl" class="filter-actions"><label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink)"><input type="checkbox" id="excludeZero"> 現在個数が0のデータを除く</label></div>
   <div class="filter-actions"><button class="btn" id="addFilter">＋ 項目を追加して検索</button><button class="btn" id="resetFilters">条件をリセット</button></div>
   <div class="notice">検索方法：文字列は部分一致、数値・日付は「一致」「以上」「以下」「範囲」などを選択できます。商品CD・注文番号・得意先名など、各列を個別に指定できます。</div>
  </section>
@@ -54,7 +54,7 @@ main{max-width:1480px;margin:24px auto;padding:0 22px 48px}.intro{display:flex;j
  </section>
 </main>
 <script>
-const state={kind:'stock',stock:[],sales:[],stockCols:[],salesCols:[],filters:[],filtered:[],page:1,sortKey:null,sortDir:1};
+const state={kind:'stock',stock:[],sales:[],stockCols:[],salesCols:[],filters:[],filtered:[],page:1,sortKey:null,sortDir:1,stockUpdated:null,salesUpdated:null,excludeZero:false};
 const $=id=>document.getElementById(id);
 const fmt=v=>v===null||v===undefined?'':String(v);
 const cols=()=>state[state.kind+'Cols'];
@@ -62,21 +62,35 @@ const rows=()=>state[state.kind];
 function parseDate(v){if(v instanceof Date)return v.getTime();const s=String(v??'').trim();if(!s)return NaN;const d=new Date(s);return isNaN(d)?NaN:d.getTime()}
 function isNumeric(v){return v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(String(v).replace(/,/g,'')))}
 function showNum(v){return isNumeric(v)?Number(String(v).replace(/,/g,'')):NaN}
+function formatDate(ts){if(!ts)return '—';const d=new Date(ts);return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 async function loadFile(file,kind){
  if(!file)return;
  try{
   const buf=await file.arrayBuffer();let wb;
-  if(file.name.toLowerCase().endsWith('.csv')){const text=new TextDecoder('utf-8').decode(buf);wb=XLSX.read(text,{type:'string',cellDates:true});}
+  if(file.name.toLowerCase().endsWith('.csv')){const csvText=new TextDecoder('utf-8').decode(buf);wb=XLSX.read(csvText,{type:'string',cellDates:true});}
   else wb=XLSX.read(buf,{type:'array',cellDates:true});
   const sheet=wb.Sheets[wb.SheetNames[0]];
   const data=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:false});
   if(!data.length)throw new Error('データ行が見つかりません。');
-  state[kind]=data;state[kind+'Cols']=Object.keys(data[0]);state.filters=[];state.page=1;state.sortKey=null;
-  $(kind+'File').textContent=file.name+' ／ '+data.length.toLocaleString()+'件';
-  $(kind+'Status').textContent='読み込み完了';
-  $(kind+'Count').textContent=data.length.toLocaleString()+'件';
+  const oldCols=state[kind+'Cols'],incomingCols=Object.keys(data[0]);
+  const mergedCols=[...oldCols,...incomingCols.filter(c=>!oldCols.includes(c))];
+  const normalize=r=>Object.fromEntries(mergedCols.map(c=>[c,r[c]??'']));
+  state[kind]=state[kind].map(normalize).concat(data.map(normalize));
+  state[kind+'Cols']=mergedCols;state[kind+'Updated']=file.lastModified||Date.now();
+  state.filters=[];state.page=1;state.sortKey=null;
+  $(kind+'File').textContent=file.name+' ／ 累計 '+state[kind].length.toLocaleString()+'件（今回 +'+data.length.toLocaleString()+'件）';
+  $(kind+'Status').textContent='追加読み込み完了';
+  $(kind+'Updated').textContent='ファイル最終更新日：'+formatDate(state[kind+'Updated']);
+  $(kind+'Count').textContent=state[kind].length.toLocaleString()+'件';
   if(kind===state.kind){buildGlobalField();renderFilters();runSearch();}
- }catch(e){alert('ファイルを読み込めませんでした。\n'+e.message)}
+ }catch(e){alert('ファイルを読み込めませんでした。\\n'+e.message)}
+}
+function clearData(kind){
+ state[kind]=[];state[kind+'Cols']=[];state[kind+'Updated']=null;
+ $(kind+'Input').value='';$(kind+'File').textContent='ファイル未選択';
+ $(kind+'Status').textContent='読み込んだデータをクリアしました';
+ $(kind+'Updated').textContent='最終更新日：—';$(kind+'Count').textContent='未読込';
+ if(kind===state.kind){state.filters=[];state.sortKey=null;buildGlobalField();renderFilters();runSearch();}
 }
 function buildGlobalField(){const el=$('globalField');el.innerHTML='<option value="__all">すべての項目</option>'+cols().map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -112,8 +126,10 @@ function matches(v,f){
 function runSearch(){
  const data=rows(),fields=cols(),keyword=$('globalSearch').value.trim().toLocaleLowerCase(),gfield=$('globalField').value;
  let result=data.filter(r=>{
+  const zeroCol=fields.find(c=>/現在.*(個数|庫数)/.test(c));
+  const zeroOk=!(state.kind==='stock'&&state.excludeZero&&zeroCol&&showNum(r[zeroCol])===0);
   const globalOk=!keyword||(gfield==='__all'?fields.some(c=>fmt(r[c]).toLocaleLowerCase().includes(keyword)):fmt(r[gfield]).toLocaleLowerCase().includes(keyword));
-  return globalOk&&state.filters.every(f=>matches(r[f.field],f));
+  return zeroOk&&globalOk&&state.filters.every(f=>matches(r[f.field],f));
  });
  if(state.sortKey){const k=state.sortKey;result.sort((a,b)=>{const x=a[k],y=b[k],nx=showNum(x),ny=showNum(y);let cmp=Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:fmt(x).localeCompare(fmt(y),'ja');return cmp*state.sortDir})}
  state.filtered=result;state.page=1;renderTable();
@@ -130,10 +146,13 @@ function renderTable(){
  $('pageInfo').textContent=result.length?((start+1).toLocaleString()+'〜'+Math.min(start+size,result.length).toLocaleString()+'件を表示'):'0件';
  $('pageLabel').textContent=state.page+' / '+pages;$('prevPage').disabled=state.page<=1;$('nextPage').disabled=state.page>=pages;$('exportBtn').disabled=!result.length;
 }
-function switchKind(kind){state.kind=kind;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.kind===kind));state.filters=[];state.page=1;state.sortKey=null;$('globalSearch').value='';buildGlobalField();renderFilters();runSearch()}
-$('stockInput').addEventListener('change',e=>loadFile(e.target.files[0],'stock'));
-$('salesInput').addEventListener('change',e=>loadFile(e.target.files[0],'sales'));
+function switchKind(kind){state.kind=kind;$('stockZeroControl').classList.toggle('hidden',kind!=='stock');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.kind===kind));state.filters=[];state.page=1;state.sortKey=null;$('globalSearch').value='';buildGlobalField();renderFilters();runSearch()}
+$('stockInput').addEventListener('change',e=>{loadFile(e.target.files[0],'stock');e.target.value=''});
+$('salesInput').addEventListener('change',e=>{loadFile(e.target.files[0],'sales');e.target.value=''});
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>switchKind(t.dataset.kind)));
+$('clearStock').addEventListener('click',()=>clearData('stock'));
+$('clearSales').addEventListener('click',()=>clearData('sales'));
+$('excludeZero').addEventListener('change',e=>{state.excludeZero=e.target.checked;runSearch()});
 $('addFilter').addEventListener('click',()=>{if(!cols().length){alert('先にデータファイルを読み込んでください。');return}state.filters.push({field:cols()[0],op:'contains',value:''});renderFilters()});
 $('searchBtn').addEventListener('click',runSearch);$('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});
 $('resetFilters').addEventListener('click',()=>{state.filters=[];renderFilters();runSearch()});
