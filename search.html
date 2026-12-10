@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b3a">
+<title>DATA SEARCH — 在庫・売上検索</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f3f6f7;--surface:#fff;--ink:#182b36;--muted:#71818a;--line:#e3e9eb;--navy:#102f40;--teal:#13877e;--blue:#4c7fa0;--amber:#b88742;--shadow:0 8px 30px #102f400b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif}
+header{background:var(--navy);color:#fff;padding:16px max(18px,calc((100% - 1500px)/2));display:flex;justify-content:space-between;align-items:center;gap:15px}.brand{font-size:16px;font-weight:800;letter-spacing:.16em}.brand small{display:block;font-size:9px;letter-spacing:.2em;opacity:.65}header a{color:#d9e8ec;text-decoration:none;font-size:12px}
+main{max-width:1500px;margin:24px auto;padding:0 22px 50px}.top{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap;margin-bottom:18px}h1{font-size:24px;margin:0 0 4px}.sub,.muted{font-size:11px;color:var(--muted)}.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:var(--shadow);margin-bottom:14px}.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload{border:1px dashed #b9c8cd;border-radius:10px;padding:14px;background:#fbfcfc}.upload strong{display:block;margin-bottom:4px}.upload input{display:block;width:100%;font-size:12px;margin-top:10px}.status{font-size:11px;color:var(--muted);margin-top:8px;min-height:18px}.tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:15px;overflow:auto}.tab{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);padding:10px 16px;cursor:pointer;white-space:nowrap;font:600 12px inherit}.tab.active{color:var(--teal);border-bottom-color:var(--teal)}.toolbar{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,2fr) auto auto;gap:9px;align-items:end}.field label{display:block;font-size:10px;color:var(--muted);margin:0 0 5px}.field input,.field select{width:100%;height:38px;border:1px solid var(--line);border-radius:7px;padding:0 10px;background:#fff;color:var(--ink);font:13px inherit}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:9px 13px;font:600 12px inherit;cursor:pointer}.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}.stats{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0;font-size:11px;color:var(--muted)}.stats b{color:var(--ink);font-size:14px;margin-right:3px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}th{background:#f5f8f9;color:#5e7079;position:sticky;top:0;z-index:1}tbody tr:hover{background:#f5faf9}td.num{text-align:right;font-variant-numeric:tabular-nums}.empty{text-align:center;padding:35px;color:var(--muted)}.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.pager .group{display:flex;gap:6px;align-items:center}.note{font-size:10px;color:var(--muted);line-height:1.7}.danger{color:#a34c45}.tag{display:inline-block;border-radius:5px;padding:3px 7px;background:#eaf4f2;color:#19766d;font-size:10px}
+@media(max-width:800px){main{padding:0 12px 35px}.upload-grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.toolbar .wide{grid-column:1/-1}.panel{padding:13px}h1{font-size:20px}}@media(max-width:480px){.toolbar{grid-template-columns:1fr}.toolbar .wide{grid-column:auto}.pager{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="brand">DATA SEARCH<small>INVENTORY & SALES / データ検索</small></div><a href="index.html">← 財務分析ダッシュボードへ</a></header>
+<main>
+<div class="top"><div><h1>在庫・売上データ検索</h1><div class="sub">Excel（.xlsx / .xls）・CSVを読み込み、項目を指定して検索できます。</div></div><span class="tag">ブラウザ内処理</span></div>
+<section class="panel">
+ <div style="font-weight:700;margin-bottom:10px">データファイルを読み込む</div>
+ <div class="upload-grid">
+  <div class="upload"><strong>① 在庫数データ</strong><div class="muted">在庫数のExcelまたはCSVファイル</div><input id="inventoryFile" type="file" accept=".xlsx,.xls,.csv"><div class="status" id="inventoryStatus">未読み込み</div></div>
+  <div class="upload"><strong>② 売上明細データ</strong><div class="muted">売上明細のExcelまたはCSVファイル</div><input id="salesFile" type="file" accept=".xlsx,.xls,.csv"><div class="status" id="salesStatus">未読み込み</div></div>
+ </div>
+ <div class="note" style="margin-top:10px">読み込んだデータはこのブラウザのローカル保存領域に保存されます。ファイル自体をGitHubへ送信・公開することはありません。Excel読み込みにはSheetJSライブラリを使用します（初回利用時はインターネット接続が必要です）。</div>
+</section>
+<section class="panel">
+ <div class="tabs"><button class="tab active" data-kind="inventory">在庫データ <span id="inventoryCount"></span></button><button class="tab" data-kind="sales">売上明細 <span id="salesCount"></span></button></div>
+ <div class="toolbar">
+  <div class="field"><label for="fieldSelect">検索する項目</label><select id="fieldSelect"><option value="__all">すべての項目</option></select></div>
+  <div class="field wide"><label for="query">検索キーワード</label><input id="query" type="search" placeholder="商品名・商品CD・得意先名・注文番号など"></div>
+  <button class="btn primary" id="searchBtn">検索</button><button class="btn" id="clearBtn">クリア</button>
+ </div>
+ <div class="stats"><span><b id="totalRows">0</b>登録件数</span><span><b id="resultRows">0</b>検索結果</span><span id="searchSummary">条件なし</span></div>
+ <div class="table-wrap" id="resultTable"><div class="empty">ExcelまたはCSVファイルを読み込んでください。</div></div>
+ <div class="pager"><div class="muted" id="pageInfo">0件</div><div class="group"><button class="btn" id="prevBtn">前へ</button><button class="btn" id="nextBtn">次へ</button><button class="btn" id="exportBtn">検索結果をCSV出力</button></div></div>
+</section>
+<p class="note">検索は文字列の部分一致です。商品CD・得意先CD・注文番号なども検索できます。検索結果は100件ずつ表示します。CSV出力は検索条件に一致した全件が対象です。</p>
+</main>
+<script>
+const PAGE_SIZE=100,KEYS={inventory:'dataSearchInventoryV1',sales:'dataSearchSalesV1'};
+const LABELS={inventory:'在庫数',sales:'売上明細'};
+let datasets={inventory:restore('inventory'),sales:restore('sales')},kind='inventory',filtered=[],page=0;
+function restore(k){try{const x=JSON.parse(localStorage.getItem(KEYS[k]));return Array.isArray(x)?x:[]}catch(e){return []}}
+function persist(k){try{localStorage.setItem(KEYS[k],JSON.stringify(datasets[k]));return true}catch(e){alert('ブラウザの保存容量を超えました。CSVで保存してから、不要なデータを削除してください。');return false}}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function norm(v){if(v===null||v===undefined)return '';if(v instanceof Date)return v.toLocaleDateString('ja-JP');return String(v).trim()}
+function headers(){return datasets[kind].length?Object.keys(datasets[kind][0]):[]}
+function updateCounts(){for(const k of ['inventory','sales']){document.getElementById(k+'Count').textContent=datasets[k].length?'('+datasets[k].length.toLocaleString()+'件)':'';document.getElementById(k+'Status').textContent=datasets[k].length?datasets[k].length.toLocaleString()+'件を保存中':'未読み込み'}}
+function switchKind(k){kind=k;page=0;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.kind===k));const sel=document.getElementById('fieldSelect');sel.innerHTML='<option value="__all">すべての項目</option>'+headers().map(h=>'<option value="'+esc(h)+'">'+esc(h)+'</option>').join('');document.getElementById('query').value='';runSearch()}
+function runSearch(){const q=document.getElementById('query').value.trim().toLocaleLowerCase(),field=document.getElementById('fieldSelect').value,rows=datasets[kind];filtered=!q?rows.slice():rows.filter(row=>{const keys=field==='__all'?Object.keys(row):[field];return keys.some(k=>norm(row[k]).toLocaleLowerCase().includes(q))});page=0;renderTable();document.getElementById('totalRows').textContent=rows.length.toLocaleString();document.getElementById('resultRows').textContent=filtered.length.toLocaleString();document.getElementById('searchSummary').textContent=q?'「'+q+'」 / '+(field==='__all'?'全項目':field):'条件なし'}
+function renderTable(){const host=document.getElementById('resultTable'),hs=headers(),start=page*PAGE_SIZE,part=filtered.slice(start,start+PAGE_SIZE);if(!hs.length){host.innerHTML='<div class="empty">このデータ種別にはまだデータがありません。</div>'}else if(!part.length){host.innerHTML='<div class="empty">該当するデータがありません。検索条件を変更してください。</div>'}else{host.innerHTML='<table><thead><tr>'+hs.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+part.map(row=>'<tr>'+hs.map(h=>{const v=norm(row[h]),numeric=typeof row[h]==='number'||(v!==''&&!isNaN(Number(v)));return '<td'+(numeric?' class="num"':'')+'>'+esc(v)+'</td>'}).join('')+'</tr>').join('')+'</tbody></table>'}const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));document.getElementById('pageInfo').textContent=filtered.length?((start+1).toLocaleString()+'〜'+Math.min(start+PAGE_SIZE,filtered.length).toLocaleString()+'件 / '+pages+'ページ'):'0件';document.getElementById('prevBtn').disabled=page<=0;document.getElementById('nextBtn').disabled=page>=pages-1}
+function csvParse(text){const out=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===','&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v!==''))out.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(v=>v!==''))out.push(row);return out}
+function parseCSV(text){const lines=csvParse(text.replace(/^\uFEFF/,''));if(lines.length<2)throw Error('CSVにデータ行がありません');const hs=lines.shift().map(x=>x.trim());return lines.map(line=>Object.fromEntries(hs.map((h,i)=>[h,line[i]??''])))}
+async function readFile(file,k){const ext=file.name.split('.').pop().toLowerCase();let rows;if(ext==='csv'){rows=parseCSV(await file.text())}else{if(!window.XLSX)throw Error('Excel読み込みライブラリを取得できません。インターネット接続を確認してください。');const buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:true,raw:true});const sheet=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:true})}if(!rows.length)throw Error('データが見つかりません');datasets[k]=rows.map(r=>Object.fromEntries(Object.entries(r).map(([a,b])=>[String(a).trim(),b instanceof Date?b.toISOString().slice(0,10):b])));persist(k);updateCounts();if(kind===k)switchKind(k);document.getElementById(k+'Status').textContent=file.name+' / '+rows.length.toLocaleString()+'件を読み込みました';}
+for(const k of ['inventory','sales'])document.getElementById(k+'File').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const status=document.getElementById(k+'Status');status.textContent='読み込み中…';try{await readFile(f,k)}catch(err){status.textContent='読み込みエラー：'+err.message;alert(status.textContent)}e.target.value=''});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchKind(b.dataset.kind)));
+document.getElementById('searchBtn').addEventListener('click',runSearch);document.getElementById('query').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});document.getElementById('fieldSelect').addEventListener('change',runSearch);
+document.getElementById('clearBtn').addEventListener('click',()=>{document.getElementById('query').value='';document.getElementById('fieldSelect').value='__all';runSearch()});
+document.getElementById('prevBtn').addEventListener('click',()=>{page=Math.max(0,page-1);renderTable()});document.getElementById('nextBtn').addEventListener('click',()=>{page++;renderTable()});
+document.getElementById('exportBtn').addEventListener('click',()=>{const hs=headers();if(!filtered.length){alert('出力対象がありません');return}const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv='\uFEFF'+[hs.map(quote).join(','),...filtered.map(r=>hs.map(h=>quote(norm(r[h]))).join(','))].join('\r\n');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=(kind==='inventory'?'在庫検索結果':'売上検索結果')+'.csv';a.click();URL.revokeObjectURL(url)});
+updateCounts();switchKind('inventory');
+</script>
+</body></html>
