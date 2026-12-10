@@ -16,7 +16,7 @@ main{max-width:1480px;margin:24px auto;padding:0 22px 48px}.intro{display:flex;j
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.stat{padding:13px 16px}.stat span{display:block;font-size:10px;color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:3px}.panel{padding:17px;margin-bottom:14px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panelhead h2{font-size:13px;margin:0}.hint{font-size:10px;color:var(--muted)}
 .uploads{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload{border:1px dashed #bdcbce;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.upload strong{font-size:12px;display:block}.upload small{font-size:10px;color:var(--muted)}.upload .filebtn{white-space:nowrap}.status{font-size:10px;color:var(--teal);margin-top:3px}.upload-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.upload-meta{font-size:10px;color:var(--muted);margin-top:3px}
 .searchrow{display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(180px,2fr) auto;gap:9px;align-items:center}.control,select{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:10px 11px;font:12px inherit;min-width:0}.control:focus,select:focus{outline:2px solid #187f7833;border-color:var(--teal)}
-.master-pickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:13px}.master-picker{min-width:0}.master-picker label{display:block;font-size:11px;color:var(--muted);margin:0 0 5px}.master-picker select{width:100%}@media(max-width:850px){.master-pickers{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.master-pickers{grid-template-columns:1fr}}.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.filter{display:grid;grid-template-columns:minmax(0,1fr) 105px minmax(0,1.1fr) 28px;gap:6px;align-items:center}.filter button{border:0;background:#f3f6f6;border-radius:6px;color:#65757c;cursor:pointer;height:34px}.filter select,.filter input{font-size:11px;padding:8px}.filter-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.master-pickers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:13px}.master-picker{min-width:0}.master-picker label{display:block;font-size:11px;color:var(--muted);margin:0 0 5px}.master-picker select{width:100%}@media(max-width:850px){.master-pickers{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.master-pickers{grid-template-columns:1fr}}.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.filter{display:grid;grid-template-columns:minmax(0,1fr) 105px minmax(0,1.1fr) 28px;gap:6px;align-items:center}.filter button{border:0;background:#f3f6f6;border-radius:6px;color:#65757c;cursor:pointer;height:34px}.filter select,.filter input{font-size:11px;padding:8px}.filter-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.count{font-size:12px;color:var(--muted)}.count strong{font-size:18px;color:var(--ink);margin-right:4px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:62vh}table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:11px}th,td{padding:9px 11px;border-bottom:1px solid var(--line);border-right:1px solid #edf1f1;text-align:left;white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis}th{position:sticky;top:0;background:#f2f6f6;color:#53666e;font-weight:700;z-index:2;cursor:pointer}th:hover{color:var(--teal)}td.num{text-align:right;font-variant-numeric:tabular-nums}tbody tr:hover td{background:#f6faf9}tbody tr:last-child td{border-bottom:0}.empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:12px}.pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.pages{display:flex;align-items:center;gap:7px}.pages select{width:auto;padding:6px}.notice{font-size:10px;color:var(--muted);margin-top:10px;line-height:1.7}.hidden{display:none!important}
 @media(max-width:850px){.filters{grid-template-columns:1fr 1fr}.searchrow{grid-template-columns:1fr}.uploads{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:18px}}
 @media(max-width:540px){main{padding:0 12px 30px}.filters{grid-template-columns:1fr}.filter{grid-template-columns:minmax(0,1fr) 90px minmax(0,1fr) 28px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat span{font-size:9px}.stat strong{font-size:16px}header{padding:15px}.headnote{display:none}}
@@ -44,6 +44,7 @@ main{max-width:1480px;margin:24px auto;padding:0 22px 48px}.intro{display:flex;j
   <div class="panelhead"><h2>② 検索条件</h2><span class="hint">複数条件を指定すると、すべてに一致するデータを表示します。</span></div>
   <div class="searchrow"><select id="globalField" class="control"><option value="__all">すべての項目</option></select><input id="globalSearch" class="control" placeholder="キーワードを入力（部分一致）"><button class="btn primary" id="searchBtn">検索する</button></div>
   <div class="master-pickers" id="masterPickers">
+ <div class="master-picker hidden" id="salesDatePickerArea"><label for="salesDateSearch">売上日（例：12/1）</label><input id="salesDateSearch" class="control" type="text" inputmode="numeric" placeholder="例：12/1"></div>
  <div class="master-picker" id="customerPickerArea"><label for="customerSelect">得意先名</label><select id="customerSelect" class="control"><option value="">すべての得意先</option></select></div>
  <div class="master-picker" id="deliveryPickerArea"><label for="deliverySelect">納入先名</label><select id="deliverySelect" class="control"><option value="">すべての納入先</option></select></div>
  <div class="master-picker" id="warehousePickerArea"><label for="warehouseSelect">明細倉庫名</label><select id="warehouseSelect" class="control"><option value="">すべての倉庫</option></select></div>
@@ -109,7 +110,24 @@ const masterPickerDefs=[
  {id:'warehouse',placeholder:'すべての倉庫',match:c=>/明細倉庫名/.test(c)||c==='倉庫名'},
  {id:'product',placeholder:'すべての商品',match:c=>c==='商品名'||/明細商品名/.test(c)}
 ];
+function findSalesDateColumn(){
+ return state.salesCols.find(c=>/(売上日|計上日|伝票日|受注日|出荷日|納品日|日付)/.test(c))||'';
+}
+function dateMatches(value,query){
+ const q=String(query||'').trim();if(!q)return true;
+ const qm=q.match(/^(\\d{1,2})\\s*[\\/.-]\\s*(\\d{1,2})$/);
+ if(!qm)return fmt(value).toLocaleLowerCase().includes(q.toLocaleLowerCase());
+ const month=Number(qm[1]),day=Number(qm[2]),s=fmt(value).trim();
+ let m=s.match(/(?:^|\\D)\\d{4}\\s*[\\/.-年]\\s*(\\d{1,2})\\s*[\\/.-月]\\s*(\\d{1,2})/);
+ if(!m)m=s.match(/^(\\d{1,2})\\s*[\\/.-]\\s*(\\d{1,2})(?:\\s*[\\/.-]\\s*\\d{2,4})?$/);
+ if(!m)m=s.match(/^(\\d{4})(\\d{2})(\\d{2})$/);
+ if(!m)return false;
+ const valueMonth=Number(m.length===4?m[2]:m[1]),valueDay=Number(m.length===4?m[3]:m[2]);
+ return valueMonth===month&&valueDay===day;
+}
 function buildMasterPickers(){
+ const dateArea=$('salesDatePickerArea');
+ dateArea.classList.toggle('hidden',state.kind!=='sales'||!findSalesDateColumn());
  masterPickerDefs.forEach(def=>{
   const area=$(def.id+'PickerArea'),select=$(def.id+'Select'),previous=select.value;
   const field=cols().find(def.match);
@@ -156,7 +174,9 @@ function runSearch(){
   const zeroOk=!(state.kind==='stock'&&state.excludeZero&&zeroCol&&showNum(r[zeroCol])===0);
   const globalOk=!keyword||(gfield==='__all'?fields.some(c=>fmt(r[c]).toLocaleLowerCase().includes(keyword)):fmt(r[gfield]).toLocaleLowerCase().includes(keyword));
   const masterOk=masterPickerDefs.every(def=>{const select=$(def.id+'Select'),selected=select.value,field=select.dataset.field;return !selected||!field||fmt(r[field])===selected});
-  return zeroOk&&globalOk&&masterOk&&state.filters.every(f=>matches(r[f.field],f));
+  const dateCol=findSalesDateColumn(),dateQuery=state.kind==='sales'?$('salesDateSearch').value.trim():'';
+  const dateOk=!dateQuery||(dateCol&&dateMatches(r[dateCol],dateQuery));
+  return zeroOk&&globalOk&&masterOk&&dateOk&&state.filters.every(f=>matches(r[f.field],f));
  });
  if(state.sortKey){const k=state.sortKey;result.sort((a,b)=>{const x=a[k],y=b[k],nx=showNum(x),ny=showNum(y);let cmp=Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:fmt(x).localeCompare(fmt(y),'ja');return cmp*state.sortDir})}
  state.filtered=result;state.page=1;renderTable();
@@ -174,7 +194,7 @@ function renderTable(){
  $('pageLabel').textContent=state.page+' / '+pages;$('prevPage').disabled=state.page<=1;$('nextPage').disabled=state.page>=pages;$('exportBtn').disabled=!result.length;
 }
 function resetSearchConditions(){
- $('globalSearch').value='';$('globalField').value='__all';
+ $('globalSearch').value='';$('globalField').value='__all';$('salesDateSearch').value='';
  masterPickerDefs.forEach(def=>$(def.id+'Select').value='');
  state.filters=[];state.excludeZero=false;$('excludeZero').checked=false;
  renderFilters();runSearch();
@@ -187,6 +207,7 @@ $('clearStock').addEventListener('click',()=>clearData('stock'));
 $('clearSales').addEventListener('click',()=>clearData('sales'));
 $('excludeZero').addEventListener('change',e=>{state.excludeZero=e.target.checked;runSearch()});
 masterPickerDefs.forEach(def=>$(def.id+'Select').addEventListener('change',runSearch));
+$('salesDateSearch').addEventListener('input',runSearch);
 $('addFilter').addEventListener('click',()=>{if(!cols().length){alert('先にデータファイルを読み込んでください。');return}state.filters.push({field:cols()[0],op:'contains',value:''});renderFilters()});
 $('searchBtn').addEventListener('click',runSearch);$('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});
 $('resetFilters').addEventListener('click',resetSearchConditions);
