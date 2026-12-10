@@ -43,7 +43,7 @@ main{max-width:1480px;margin:24px auto;padding:0 22px 48px}.intro{display:flex;j
  <section class="panel">
   <div class="panelhead"><h2>② 検索条件</h2><span class="hint">複数条件を指定すると、すべてに一致するデータを表示します。</span></div>
   <div class="searchrow"><select id="globalField" class="control"><option value="__all">すべての項目</option></select><input id="globalSearch" class="control" placeholder="キーワードを入力（部分一致）"><button class="btn primary" id="searchBtn">検索する</button></div>
-  <div class="select-search-label">項目と登録済みの値を選んで検索（完全一致）</div><div class="select-search-row"><select id="pickField" class="control" aria-label="検索項目"><option value="">項目を選択</option></select><select id="pickValue" class="control" aria-label="検索値" disabled><option value="">先に項目を選択</option></select><button class="btn" id="addPickedValue" type="button" disabled>選択値を条件に追加</button></div><div id="filters" class="filters"></div><div id="stockZeroControl" class="filter-actions"><label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink)"><input type="checkbox" id="excludeZero"> 現在個数が0のデータを除く</label></div>
+  <div id="customerPickerArea" class="select-search-row"><label class="select-search-label" for="customerSelect">得意先名から選択</label><select id="customerSelect" class="control"><option value="">得意先を選択（全件）</option></select><button class="btn" id="clearCustomer" type="button">得意先選択を解除</button></div><div id="filters" class="filters"></div><div id="stockZeroControl" class="filter-actions"><label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink)"><input type="checkbox" id="excludeZero"> 現在個数が0のデータを除く</label></div>
   <div class="filter-actions"><button class="btn" id="addFilter">＋ 項目を追加して検索</button><button class="btn" id="resetFilters">条件をリセット</button></div>
   <div class="notice">検索方法：文字列は部分一致、数値・日付は「一致」「以上」「以下」「範囲」などを選択できます。商品CD・注文番号・得意先名など、各列を個別に指定できます。</div>
  </section>
@@ -82,7 +82,7 @@ async function loadFile(file,kind){
   $(kind+'Status').textContent='追加読み込み完了';
   $(kind+'Updated').textContent='ファイル最終更新日：'+formatDate(state[kind+'Updated']);
   $(kind+'Count').textContent=state[kind].length.toLocaleString()+'件';
-  if(kind===state.kind){buildGlobalField();buildValuePicker();renderFilters();runSearch();}
+  if(kind===state.kind){buildGlobalField();buildCustomerPicker();renderFilters();runSearch();}
  }catch(e){alert('ファイルを読み込めませんでした。\\n'+e.message)}
 }
 function clearData(kind){
@@ -90,22 +90,18 @@ function clearData(kind){
  $(kind+'Input').value='';$(kind+'File').textContent='ファイル未選択';
  $(kind+'Status').textContent='読み込んだデータをクリアしました';
  $(kind+'Updated').textContent='最終更新日：—';$(kind+'Count').textContent='未読込';
- if(kind===state.kind){state.filters=[];state.sortKey=null;buildGlobalField();buildValuePicker();renderFilters();runSearch();}
+ if(kind===state.kind){state.filters=[];state.sortKey=null;buildGlobalField();buildCustomerPicker();renderFilters();runSearch();}
 }
 function buildGlobalField(){const el=$('globalField');el.innerHTML='<option value="__all">すべての項目</option>'+cols().map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function buildValuePicker(){
- const field=$('pickField'),value=$('pickValue'),add=$('addPickedValue');
- const previousField=field.value,previousValue=value.value;
- field.innerHTML='<option value="">項目を選択</option>'+cols().map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
- if(cols().includes(previousField))field.value=previousField;
- const selected=field.value;
- if(!selected){value.innerHTML='<option value="">先に項目を選択</option>';value.disabled=true;add.disabled=true;return}
- const values=[...new Set(rows().map(r=>fmt(r[selected])).filter(v=>v.trim()!==''))].sort((a,b)=>a.localeCompare(b,'ja'));
- value.innerHTML='<option value="">値を選択（'+values.length.toLocaleString()+'件）</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
- value.disabled=!values.length;
- if(values.includes(previousValue))value.value=previousValue;
- add.disabled=!value.value;
+function buildCustomerPicker(){
+ const area=$('customerPickerArea'),select=$('customerSelect'),previous=select.value;
+ const customerCol=cols().find(c=>/得意先名/.test(c))||cols().find(c=>/得意先/.test(c));
+ if(!customerCol){area.classList.add('hidden');select.innerHTML='<option value="">得意先名の列がありません</option>';return}
+ area.classList.remove('hidden');
+ const values=[...new Set(rows().map(r=>fmt(r[customerCol])).filter(v=>v.trim()!==''))].sort((a,b)=>a.localeCompare(b,'ja'));
+ select.innerHTML='<option value="">得意先を選択（全件）</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+ if(values.includes(previous))select.value=previous;
 }
 function renderFilters(){
  const box=$('filters');box.innerHTML='';
@@ -137,12 +133,13 @@ function matches(v,f){
  return s.includes(q);
 }
 function runSearch(){
- const data=rows(),fields=cols(),keyword=$('globalSearch').value.trim().toLocaleLowerCase(),gfield=$('globalField').value;
+ const data=rows(),fields=cols(),keyword=$('globalSearch').value.trim().toLocaleLowerCase(),gfield=$('globalField').value,customerCol=fields.find(c=>/得意先名/.test(c))||fields.find(c=>/得意先/.test(c)),selectedCustomer=$('customerSelect').value;
  let result=data.filter(r=>{
   const zeroCol=fields.find(c=>/現在.*(個数|庫数)/.test(c));
   const zeroOk=!(state.kind==='stock'&&state.excludeZero&&zeroCol&&showNum(r[zeroCol])===0);
   const globalOk=!keyword||(gfield==='__all'?fields.some(c=>fmt(r[c]).toLocaleLowerCase().includes(keyword)):fmt(r[gfield]).toLocaleLowerCase().includes(keyword));
-  return zeroOk&&globalOk&&state.filters.every(f=>matches(r[f.field],f));
+  const customerOk=!selectedCustomer||!customerCol||fmt(r[customerCol])===selectedCustomer;
+  return zeroOk&&globalOk&&customerOk&&state.filters.every(f=>matches(r[f.field],f));
  });
  if(state.sortKey){const k=state.sortKey;result.sort((a,b)=>{const x=a[k],y=b[k],nx=showNum(x),ny=showNum(y);let cmp=Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:fmt(x).localeCompare(fmt(y),'ja');return cmp*state.sortDir})}
  state.filtered=result;state.page=1;renderTable();
@@ -159,26 +156,25 @@ function renderTable(){
  $('pageInfo').textContent=result.length?((start+1).toLocaleString()+'〜'+Math.min(start+size,result.length).toLocaleString()+'件を表示'):'0件';
  $('pageLabel').textContent=state.page+' / '+pages;$('prevPage').disabled=state.page<=1;$('nextPage').disabled=state.page>=pages;$('exportBtn').disabled=!result.length;
 }
-function switchKind(kind){state.kind=kind;$('stockZeroControl').classList.toggle('hidden',kind!=='stock');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.kind===kind));state.filters=[];state.page=1;state.sortKey=null;$('globalSearch').value='';buildGlobalField();buildValuePicker();renderFilters();runSearch()}
+function switchKind(kind){state.kind=kind;$('stockZeroControl').classList.toggle('hidden',kind!=='stock');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.kind===kind));state.filters=[];state.page=1;state.sortKey=null;$('globalSearch').value='';buildGlobalField();buildCustomerPicker();renderFilters();runSearch()}
 $('stockInput').addEventListener('change',e=>{loadFile(e.target.files[0],'stock');e.target.value=''});
 $('salesInput').addEventListener('change',e=>{loadFile(e.target.files[0],'sales');e.target.value=''});
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>switchKind(t.dataset.kind)));
 $('clearStock').addEventListener('click',()=>clearData('stock'));
 $('clearSales').addEventListener('click',()=>clearData('sales'));
 $('excludeZero').addEventListener('change',e=>{state.excludeZero=e.target.checked;runSearch()});
-$('pickField').addEventListener('change',()=>{buildValuePicker()});
-$('pickValue').addEventListener('change',()=>{$('addPickedValue').disabled=!$('pickValue').value});
-$('addPickedValue').addEventListener('click',()=>{const field=$('pickField').value,value=$('pickValue').value;if(!field||!value)return;state.filters.push({field,op:'eq',value});renderFilters();runSearch();$('pickValue').value='';$('addPickedValue').disabled=true;});
+$('customerSelect').addEventListener('change',runSearch);
+$('clearCustomer').addEventListener('click',()=>{$('customerSelect').value='';runSearch()});
 $('addFilter').addEventListener('click',()=>{if(!cols().length){alert('先にデータファイルを読み込んでください。');return}state.filters.push({field:cols()[0],op:'contains',value:''});renderFilters()});
 $('searchBtn').addEventListener('click',runSearch);$('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});
 $('resetFilters').addEventListener('click',()=>{state.filters=[];renderFilters();runSearch()});
-$('clearAll').addEventListener('click',()=>{$('globalSearch').value='';$('globalField').value='__all';state.filters=[];renderFilters();runSearch()});
+$('clearAll').addEventListener('click',()=>{$('globalSearch').value='';$('globalField').value='__all';$('customerSelect').value='';state.filters=[];renderFilters();runSearch()});
 $('pageSize').addEventListener('change',()=>{state.page=1;renderTable()});
 $('prevPage').addEventListener('click',()=>{state.page--;renderTable()});$('nextPage').addEventListener('click',()=>{state.page++;renderTable()});
 $('exportBtn').addEventListener('click',()=>{
  const fields=cols(),csv=[fields,...state.filtered.map(r=>fields.map(c=>r[c]))].map(row=>row.map(v=>'"'+fmt(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(state.kind==='stock'?'在庫検索結果':'売上明細検索結果')+'.csv';a.click();URL.revokeObjectURL(url);
 });
-buildGlobalField();buildValuePicker();renderFilters();runSearch();
+buildGlobalField();buildCustomerPicker();renderFilters();runSearch();
 </script>
 </body></html>
