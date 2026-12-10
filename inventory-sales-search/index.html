@@ -37,7 +37,7 @@ main{max-width:1480px;margin:24px auto;padding:0 22px 48px}.intro{display:flex;j
    <div class="upload"><div><strong>在庫数データ</strong><small id="stockFile">ファイル未選択</small><div class="status" id="stockStatus"></div><div class="upload-meta" id="stockUpdated">最終更新日：—</div></div><div class="upload-actions"><label class="filebtn" for="stockInput">ファイルを追加</label><button class="btn" id="clearStock" type="button">データをクリア</button><input id="stockInput" type="file" accept=".xlsx,.xls,.csv"></div></div>
    <div class="upload"><div><strong>売上明細データ</strong><small id="salesFile">ファイル未選択</small><div class="status" id="salesStatus"></div><div class="upload-meta" id="salesUpdated">最終更新日：—</div></div><div class="upload-actions"><label class="filebtn" for="salesInput">ファイルを追加</label><button class="btn" id="clearSales" type="button">データをクリア</button><input id="salesInput" type="file" accept=".xlsx,.xls,.csv"></div></div>
   </div>
-  <div class="notice">※ ファイルはこの画面内で処理され、外部サーバーへ送信されません。ページを再読み込みするとデータは消えるため、必要な場合はファイルを再度読み込んでください。</div>
+  <div class="notice">※ 読み込んだデータはこのブラウザ内に保存され、ページを再読み込みしても残ります。外部サーバーへは送信されません。「データをクリア」を押すと保存データも削除されます。</div>
  </section>
  <nav class="tabs"><button class="tab active" data-kind="stock">在庫検索</button><button class="tab" data-kind="sales">売上明細検索</button></nav>
  <section class="panel">
@@ -59,7 +59,11 @@ main{max-width:1480px;margin:24px auto;padding:0 22px 48px}.intro{display:flex;j
  </section>
 </main>
 <script>
-const state={kind:'stock',stock:[],sales:[],stockCols:[],salesCols:[],filters:[],filtered:[],page:1,sortKey:null,sortDir:1,stockUpdated:null,salesUpdated:null,excludeZero:false};
+const state={kind:'stock',stock:[],sales:[],stockCols:[],salesCols:[],filters:[],filtered:[],page:1,sortKey:null,sortDir:1,stockUpdated:null,salesUpdated:null,stockFileName:'',salesFileName:'',excludeZero:false};
+const DB_NAME='dataFinderDB',DB_STORE='savedData',DB_KEY='main';
+function openDataDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(DB_STORE))req.result.createObjectStore(DB_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function persistData(){try{const db=await openDataDB();await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put({stock:state.stock,sales:state.sales,stockCols:state.stockCols,salesCols:state.salesCols,stockUpdated:state.stockUpdated,salesUpdated:state.salesUpdated,stockFileName:state.stockFileName,salesFileName:state.salesFileName},DB_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch(e){console.error('データ保存に失敗しました',e);alert('ブラウザ内へのデータ保存に失敗しました。データ量が大きい場合は、ブラウザの空き容量をご確認ください。')}}
+async function restoreData(){try{const db=await openDataDB();const saved=await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readonly'),req=tx.objectStore(DB_STORE).get(DB_KEY);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});db.close();if(saved){['stock','sales','stockCols','salesCols','stockUpdated','salesUpdated','stockFileName','salesFileName'].forEach(k=>{if(saved[k]!==undefined)state[k]=saved[k]});['stock','sales'].forEach(kind=>{if(state[kind].length){$(kind+'File').textContent=(state[kind+'FileName']||'保存済みデータ')+' ／ '+state[kind].length.toLocaleString()+'件';$(kind+'Status').textContent='ブラウザ保存データを復元';$(kind+'Updated').textContent='ファイル最終更新日：'+formatDate(state[kind+'Updated']);$(kind+'Count').textContent=state[kind].length.toLocaleString()+'件'}})}}catch(e){console.error('保存データの復元に失敗しました',e)}}
 const $=id=>document.getElementById(id);
 const fmt=v=>v===null||v===undefined?'':String(v);
 const cols=()=>state[state.kind+'Cols'];
@@ -81,7 +85,7 @@ async function loadFile(file,kind){
   const mergedCols=[...oldCols,...incomingCols.filter(c=>!oldCols.includes(c))];
   const normalize=r=>Object.fromEntries(mergedCols.map(c=>[c,r[c]??'']));
   state[kind]=state[kind].map(normalize).concat(data.map(normalize));
-  state[kind+'Cols']=mergedCols;state[kind+'Updated']=file.lastModified||Date.now();
+  state[kind+'Cols']=mergedCols;state[kind+'Updated']=file.lastModified||Date.now();state[kind+'FileName']=file.name;await persistData();
   state.filters=[];state.page=1;state.sortKey=null;
   $(kind+'File').textContent=file.name+' ／ 累計 '+state[kind].length.toLocaleString()+'件（今回 +'+data.length.toLocaleString()+'件）';
   $(kind+'Status').textContent='追加読み込み完了';
@@ -91,7 +95,7 @@ async function loadFile(file,kind){
  }catch(e){alert('ファイルを読み込めませんでした。\\n'+e.message)}
 }
 function clearData(kind){
- state[kind]=[];state[kind+'Cols']=[];state[kind+'Updated']=null;
+ state[kind]=[];state[kind+'Cols']=[];state[kind+'Updated']=null;state[kind+'FileName']='';persistData();
  $(kind+'Input').value='';$(kind+'File').textContent='ファイル未選択';
  $(kind+'Status').textContent='読み込んだデータをクリアしました';
  $(kind+'Updated').textContent='最終更新日：—';$(kind+'Count').textContent='未読込';
@@ -169,6 +173,12 @@ function renderTable(){
  $('pageInfo').textContent=result.length?((start+1).toLocaleString()+'〜'+Math.min(start+size,result.length).toLocaleString()+'件を表示'):'0件';
  $('pageLabel').textContent=state.page+' / '+pages;$('prevPage').disabled=state.page<=1;$('nextPage').disabled=state.page>=pages;$('exportBtn').disabled=!result.length;
 }
+function resetSearchConditions(){
+ $('globalSearch').value='';$('globalField').value='__all';
+ masterPickerDefs.forEach(def=>$(def.id+'Select').value='');
+ state.filters=[];state.excludeZero=false;$('excludeZero').checked=false;
+ renderFilters();runSearch();
+}
 function switchKind(kind){state.kind=kind;$('stockZeroControl').classList.toggle('hidden',kind!=='stock');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.kind===kind));state.filters=[];state.page=1;state.sortKey=null;$('globalSearch').value='';buildGlobalField();buildMasterPickers();renderFilters();runSearch()}
 $('stockInput').addEventListener('change',e=>{loadFile(e.target.files[0],'stock');e.target.value=''});
 $('salesInput').addEventListener('change',e=>{loadFile(e.target.files[0],'sales');e.target.value=''});
@@ -179,14 +189,15 @@ $('excludeZero').addEventListener('change',e=>{state.excludeZero=e.target.checke
 masterPickerDefs.forEach(def=>$(def.id+'Select').addEventListener('change',runSearch));
 $('addFilter').addEventListener('click',()=>{if(!cols().length){alert('先にデータファイルを読み込んでください。');return}state.filters.push({field:cols()[0],op:'contains',value:''});renderFilters()});
 $('searchBtn').addEventListener('click',runSearch);$('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});
-$('resetFilters').addEventListener('click',()=>{state.filters=[];renderFilters();runSearch()});
-$('clearAll').addEventListener('click',()=>{$('globalSearch').value='';$('globalField').value='__all';masterPickerDefs.forEach(def=>$(def.id+'Select').value='');state.filters=[];renderFilters();runSearch()});
+$('resetFilters').addEventListener('click',resetSearchConditions);
+$('clearAll').addEventListener('click',resetSearchConditions);
 $('pageSize').addEventListener('change',()=>{state.page=1;renderTable()});
 $('prevPage').addEventListener('click',()=>{state.page--;renderTable()});$('nextPage').addEventListener('click',()=>{state.page++;renderTable()});
 $('exportBtn').addEventListener('click',()=>{
  const fields=cols(),csv=[fields,...state.filtered.map(r=>fields.map(c=>r[c]))].map(row=>row.map(v=>'"'+fmt(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(state.kind==='stock'?'在庫検索結果':'売上明細検索結果')+'.csv';a.click();URL.revokeObjectURL(url);
 });
-buildGlobalField();buildMasterPickers();renderFilters();runSearch();
+async function initialize(){await restoreData();buildGlobalField();buildMasterPickers();renderFilters();runSearch()}
+initialize();
 </script>
 </body></html>
