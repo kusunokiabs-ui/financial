@@ -16,7 +16,7 @@ main{max-width:1480px;margin:24px auto;padding:0 22px 48px}.intro{display:flex;j
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.stat{padding:13px 16px}.stat span{display:block;font-size:10px;color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:3px}.panel{padding:17px;margin-bottom:14px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panelhead h2{font-size:13px;margin:0}.hint{font-size:10px;color:var(--muted)}
 .uploads{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload{border:1px dashed #bdcbce;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.upload strong{font-size:12px;display:block}.upload small{font-size:10px;color:var(--muted)}.upload .filebtn{white-space:nowrap}.status{font-size:10px;color:var(--teal);margin-top:3px}.upload-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.upload-meta{font-size:10px;color:var(--muted);margin-top:3px}
 .searchrow{display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(180px,2fr) auto;gap:9px;align-items:center}.control,select{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:10px 11px;font:12px inherit;min-width:0}.control:focus,select:focus{outline:2px solid #187f7833;border-color:var(--teal)}
-.select-search-row{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1.4fr) auto;gap:9px;align-items:center;margin-top:10px}.select-search-label{font-size:11px;color:var(--muted);grid-column:1/-1;margin-bottom:-5px}@media(max-width:850px){.select-search-row{grid-template-columns:1fr}.select-search-label{grid-column:auto}}.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.filter{display:grid;grid-template-columns:minmax(0,1fr) 105px minmax(0,1.1fr) 28px;gap:6px;align-items:center}.filter button{border:0;background:#f3f6f6;border-radius:6px;color:#65757c;cursor:pointer;height:34px}.filter select,.filter input{font-size:11px;padding:8px}.filter-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.master-pickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:13px}.master-picker{min-width:0}.master-picker label{display:block;font-size:11px;color:var(--muted);margin:0 0 5px}.master-picker select{width:100%}@media(max-width:850px){.master-pickers{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.master-pickers{grid-template-columns:1fr}}.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.filter{display:grid;grid-template-columns:minmax(0,1fr) 105px minmax(0,1.1fr) 28px;gap:6px;align-items:center}.filter button{border:0;background:#f3f6f6;border-radius:6px;color:#65757c;cursor:pointer;height:34px}.filter select,.filter input{font-size:11px;padding:8px}.filter-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.count{font-size:12px;color:var(--muted)}.count strong{font-size:18px;color:var(--ink);margin-right:4px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:62vh}table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:11px}th,td{padding:9px 11px;border-bottom:1px solid var(--line);border-right:1px solid #edf1f1;text-align:left;white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis}th{position:sticky;top:0;background:#f2f6f6;color:#53666e;font-weight:700;z-index:2;cursor:pointer}th:hover{color:var(--teal)}td.num{text-align:right;font-variant-numeric:tabular-nums}tbody tr:hover td{background:#f6faf9}tbody tr:last-child td{border-bottom:0}.empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:12px}.pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.pages{display:flex;align-items:center;gap:7px}.pages select{width:auto;padding:6px}.notice{font-size:10px;color:var(--muted);margin-top:10px;line-height:1.7}.hidden{display:none!important}
 @media(max-width:850px){.filters{grid-template-columns:1fr 1fr}.searchrow{grid-template-columns:1fr}.uploads{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:18px}}
 @media(max-width:540px){main{padding:0 12px 30px}.filters{grid-template-columns:1fr}.filter{grid-template-columns:minmax(0,1fr) 90px minmax(0,1fr) 28px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat span{font-size:9px}.stat strong{font-size:16px}header{padding:15px}.headnote{display:none}}
@@ -43,7 +43,12 @@ main{max-width:1480px;margin:24px auto;padding:0 22px 48px}.intro{display:flex;j
  <section class="panel">
   <div class="panelhead"><h2>② 検索条件</h2><span class="hint">複数条件を指定すると、すべてに一致するデータを表示します。</span></div>
   <div class="searchrow"><select id="globalField" class="control"><option value="__all">すべての項目</option></select><input id="globalSearch" class="control" placeholder="キーワードを入力（部分一致）"><button class="btn primary" id="searchBtn">検索する</button></div>
-  <div id="customerPickerArea" class="select-search-row"><label class="select-search-label" for="customerSelect">得意先名から選択</label><select id="customerSelect" class="control"><option value="">得意先を選択（全件）</option></select><button class="btn" id="clearCustomer" type="button">得意先選択を解除</button></div><div id="filters" class="filters"></div><div id="stockZeroControl" class="filter-actions"><label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink)"><input type="checkbox" id="excludeZero"> 現在個数が0のデータを除く</label></div>
+  <div class="master-pickers" id="masterPickers">
+ <div class="master-picker" id="customerPickerArea"><label for="customerSelect">得意先名</label><select id="customerSelect" class="control"><option value="">すべての得意先</option></select></div>
+ <div class="master-picker" id="deliveryPickerArea"><label for="deliverySelect">納入先名</label><select id="deliverySelect" class="control"><option value="">すべての納入先</option></select></div>
+ <div class="master-picker" id="warehousePickerArea"><label for="warehouseSelect">明細倉庫名</label><select id="warehouseSelect" class="control"><option value="">すべての倉庫</option></select></div>
+ <div class="master-picker" id="productPickerArea"><label for="productSelect">商品名</label><select id="productSelect" class="control"><option value="">すべての商品</option></select></div>
+</div><div id="filters" class="filters"></div><div id="stockZeroControl" class="filter-actions"><label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink)"><input type="checkbox" id="excludeZero"> 現在個数が0のデータを除く</label></div>
   <div class="filter-actions"><button class="btn" id="addFilter">＋ 項目を追加して検索</button><button class="btn" id="resetFilters">条件をリセット</button></div>
   <div class="notice">検索方法：文字列は部分一致、数値・日付は「一致」「以上」「以下」「範囲」などを選択できます。商品CD・注文番号・得意先名など、各列を個別に指定できます。</div>
  </section>
@@ -82,7 +87,7 @@ async function loadFile(file,kind){
   $(kind+'Status').textContent='追加読み込み完了';
   $(kind+'Updated').textContent='ファイル最終更新日：'+formatDate(state[kind+'Updated']);
   $(kind+'Count').textContent=state[kind].length.toLocaleString()+'件';
-  if(kind===state.kind){buildGlobalField();buildCustomerPicker();renderFilters();runSearch();}
+  if(kind===state.kind){buildGlobalField();buildMasterPickers();renderFilters();runSearch();}
  }catch(e){alert('ファイルを読み込めませんでした。\\n'+e.message)}
 }
 function clearData(kind){
@@ -90,18 +95,26 @@ function clearData(kind){
  $(kind+'Input').value='';$(kind+'File').textContent='ファイル未選択';
  $(kind+'Status').textContent='読み込んだデータをクリアしました';
  $(kind+'Updated').textContent='最終更新日：—';$(kind+'Count').textContent='未読込';
- if(kind===state.kind){state.filters=[];state.sortKey=null;buildGlobalField();buildCustomerPicker();renderFilters();runSearch();}
+ if(kind===state.kind){state.filters=[];state.sortKey=null;buildGlobalField();buildMasterPickers();renderFilters();runSearch();}
 }
 function buildGlobalField(){const el=$('globalField');el.innerHTML='<option value="__all">すべての項目</option>'+cols().map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function buildCustomerPicker(){
- const area=$('customerPickerArea'),select=$('customerSelect'),previous=select.value;
- const customerCol=cols().find(c=>/得意先名/.test(c))||cols().find(c=>/得意先/.test(c));
- if(!customerCol){area.classList.add('hidden');select.innerHTML='<option value="">得意先名の列がありません</option>';return}
- area.classList.remove('hidden');
- const values=[...new Set(rows().map(r=>fmt(r[customerCol])).filter(v=>v.trim()!==''))].sort((a,b)=>a.localeCompare(b,'ja'));
- select.innerHTML='<option value="">得意先を選択（全件）</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
- if(values.includes(previous))select.value=previous;
+const masterPickerDefs=[
+ {id:'customer',placeholder:'すべての得意先',match:c=>/得意先名/.test(c)||c==='得意先'},
+ {id:'delivery',placeholder:'すべての納入先',match:c=>/納入先名/.test(c)||c==='納入先'},
+ {id:'warehouse',placeholder:'すべての倉庫',match:c=>/明細倉庫名/.test(c)||c==='倉庫名'},
+ {id:'product',placeholder:'すべての商品',match:c=>c==='商品名'||/明細商品名/.test(c)}
+];
+function buildMasterPickers(){
+ masterPickerDefs.forEach(def=>{
+  const area=$(def.id+'PickerArea'),select=$(def.id+'Select'),previous=select.value;
+  const field=cols().find(def.match);
+  if(!field){area.classList.add('hidden');select.innerHTML='<option value="">該当項目なし</option>';select.dataset.field='';return}
+  area.classList.remove('hidden');select.dataset.field=field;
+  const values=[...new Set(rows().map(r=>fmt(r[field])).filter(v=>v.trim()!==''))].sort((a,b)=>a.localeCompare(b,'ja'));
+  select.innerHTML='<option value="">'+def.placeholder+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+  if(values.includes(previous))select.value=previous;
+ });
 }
 function renderFilters(){
  const box=$('filters');box.innerHTML='';
@@ -133,13 +146,13 @@ function matches(v,f){
  return s.includes(q);
 }
 function runSearch(){
- const data=rows(),fields=cols(),keyword=$('globalSearch').value.trim().toLocaleLowerCase(),gfield=$('globalField').value,customerCol=fields.find(c=>/得意先名/.test(c))||fields.find(c=>/得意先/.test(c)),selectedCustomer=$('customerSelect').value;
+ const data=rows(),fields=cols(),keyword=$('globalSearch').value.trim().toLocaleLowerCase(),gfield=$('globalField').value;
  let result=data.filter(r=>{
   const zeroCol=fields.find(c=>/現在.*(個数|庫数)/.test(c));
   const zeroOk=!(state.kind==='stock'&&state.excludeZero&&zeroCol&&showNum(r[zeroCol])===0);
   const globalOk=!keyword||(gfield==='__all'?fields.some(c=>fmt(r[c]).toLocaleLowerCase().includes(keyword)):fmt(r[gfield]).toLocaleLowerCase().includes(keyword));
-  const customerOk=!selectedCustomer||!customerCol||fmt(r[customerCol])===selectedCustomer;
-  return zeroOk&&globalOk&&customerOk&&state.filters.every(f=>matches(r[f.field],f));
+  const masterOk=masterPickerDefs.every(def=>{const select=$(def.id+'Select'),selected=select.value,field=select.dataset.field;return !selected||!field||fmt(r[field])===selected});
+  return zeroOk&&globalOk&&masterOk&&state.filters.every(f=>matches(r[f.field],f));
  });
  if(state.sortKey){const k=state.sortKey;result.sort((a,b)=>{const x=a[k],y=b[k],nx=showNum(x),ny=showNum(y);let cmp=Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:fmt(x).localeCompare(fmt(y),'ja');return cmp*state.sortDir})}
  state.filtered=result;state.page=1;renderTable();
@@ -156,25 +169,24 @@ function renderTable(){
  $('pageInfo').textContent=result.length?((start+1).toLocaleString()+'〜'+Math.min(start+size,result.length).toLocaleString()+'件を表示'):'0件';
  $('pageLabel').textContent=state.page+' / '+pages;$('prevPage').disabled=state.page<=1;$('nextPage').disabled=state.page>=pages;$('exportBtn').disabled=!result.length;
 }
-function switchKind(kind){state.kind=kind;$('stockZeroControl').classList.toggle('hidden',kind!=='stock');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.kind===kind));state.filters=[];state.page=1;state.sortKey=null;$('globalSearch').value='';buildGlobalField();buildCustomerPicker();renderFilters();runSearch()}
+function switchKind(kind){state.kind=kind;$('stockZeroControl').classList.toggle('hidden',kind!=='stock');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.kind===kind));state.filters=[];state.page=1;state.sortKey=null;$('globalSearch').value='';buildGlobalField();buildMasterPickers();renderFilters();runSearch()}
 $('stockInput').addEventListener('change',e=>{loadFile(e.target.files[0],'stock');e.target.value=''});
 $('salesInput').addEventListener('change',e=>{loadFile(e.target.files[0],'sales');e.target.value=''});
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>switchKind(t.dataset.kind)));
 $('clearStock').addEventListener('click',()=>clearData('stock'));
 $('clearSales').addEventListener('click',()=>clearData('sales'));
 $('excludeZero').addEventListener('change',e=>{state.excludeZero=e.target.checked;runSearch()});
-$('customerSelect').addEventListener('change',runSearch);
-$('clearCustomer').addEventListener('click',()=>{$('customerSelect').value='';runSearch()});
+masterPickerDefs.forEach(def=>$(def.id+'Select').addEventListener('change',runSearch));
 $('addFilter').addEventListener('click',()=>{if(!cols().length){alert('先にデータファイルを読み込んでください。');return}state.filters.push({field:cols()[0],op:'contains',value:''});renderFilters()});
 $('searchBtn').addEventListener('click',runSearch);$('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});
 $('resetFilters').addEventListener('click',()=>{state.filters=[];renderFilters();runSearch()});
-$('clearAll').addEventListener('click',()=>{$('globalSearch').value='';$('globalField').value='__all';$('customerSelect').value='';state.filters=[];renderFilters();runSearch()});
+$('clearAll').addEventListener('click',()=>{$('globalSearch').value='';$('globalField').value='__all';masterPickerDefs.forEach(def=>$(def.id+'Select').value='');state.filters=[];renderFilters();runSearch()});
 $('pageSize').addEventListener('change',()=>{state.page=1;renderTable()});
 $('prevPage').addEventListener('click',()=>{state.page--;renderTable()});$('nextPage').addEventListener('click',()=>{state.page++;renderTable()});
 $('exportBtn').addEventListener('click',()=>{
  const fields=cols(),csv=[fields,...state.filtered.map(r=>fields.map(c=>r[c]))].map(row=>row.map(v=>'"'+fmt(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(state.kind==='stock'?'在庫検索結果':'売上明細検索結果')+'.csv';a.click();URL.revokeObjectURL(url);
 });
-buildGlobalField();buildCustomerPicker();renderFilters();runSearch();
+buildGlobalField();buildMasterPickers();renderFilters();runSearch();
 </script>
 </body></html>
