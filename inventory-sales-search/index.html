@@ -125,6 +125,23 @@ function dateMatches(value,query){
  const valueMonth=Number(m.length===4?m[2]:m[1]),valueDay=Number(m.length===4?m[3]:m[2]);
  return valueMonth===month&&valueDay===day;
 }
+function normalizeSalesDateInput(){
+ const input=$('salesDateSearch'),raw=input.value.trim();
+ if(!raw)return;
+ let m=raw.match(/^(?:(\\d{4})\\s*[\\/.-]\\s*)?(\\d{1,2})\\s*[\\/.-]\\s*(\\d{1,2})$/);
+ if(!m)return;
+ let year=m[1]?Number(m[1]):null;
+ const month=Number(m[2]),day=Number(m[3]);
+ if(month<1||month>12||day<1||day>31)return;
+ if(!year){
+  const dateCol=findSalesDateColumn(),years=dateCol?[...new Set(state.sales.map(r=>{const hit=fmt(r[dateCol]).match(/^(\\d{4})[\\/.-]/);return hit?Number(hit[1]):null}).filter(Boolean))]:[];
+  const matchingYear=years.find(y=>state.sales.some(r=>dateMatches(r[dateCol],month+'/'+day)&&fmt(r[dateCol]).startsWith(String(y))));
+  year=matchingYear||years.sort((a,b)=>b-a)[0]||new Date().getFullYear();
+ }
+ const test=new Date(year,month-1,day);
+ if(test.getFullYear()!==year||test.getMonth()!==month-1||test.getDate()!==day)return;
+ input.value=year+'/'+String(month).padStart(2,'0')+'/'+String(day).padStart(2,'0');
+}
 function buildMasterPickers(){
  const dateArea=$('salesDatePickerArea');
  dateArea.classList.toggle('hidden',state.kind!=='sales'||!findSalesDateColumn());
@@ -208,6 +225,8 @@ $('clearSales').addEventListener('click',()=>clearData('sales'));
 $('excludeZero').addEventListener('change',e=>{state.excludeZero=e.target.checked;runSearch()});
 masterPickerDefs.forEach(def=>$(def.id+'Select').addEventListener('change',runSearch));
 $('salesDateSearch').addEventListener('input',runSearch);
+$('salesDateSearch').addEventListener('change',()=>{normalizeSalesDateInput();runSearch()});
+$('salesDateSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){normalizeSalesDateInput();runSearch();$('salesDateSearch').blur()}});
 $('addFilter').addEventListener('click',()=>{if(!cols().length){alert('先にデータファイルを読み込んでください。');return}state.filters.push({field:cols()[0],op:'contains',value:''});renderFilters()});
 $('searchBtn').addEventListener('click',runSearch);$('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});
 $('resetFilters').addEventListener('click',resetSearchConditions);
