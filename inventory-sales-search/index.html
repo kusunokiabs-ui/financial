@@ -113,34 +113,40 @@ const masterPickerDefs=[
 function findSalesDateColumn(){
  return state.salesCols.find(c=>/(売上日|計上日|伝票日|受注日|出荷日|納品日|日付)/.test(c))||'';
 }
+function parseDateParts(value){
+ const s=fmt(value).trim();
+ let m=s.match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})/);
+ if(m)return {year:Number(m[1]),month:Number(m[2]),day:Number(m[3])};
+ m=s.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日/);
+ if(m)return {year:Number(m[1]),month:Number(m[2]),day:Number(m[3])};
+ m=s.match(/^(\d{4})(\d{2})(\d{2})$/);
+ if(m)return {year:Number(m[1]),month:Number(m[2]),day:Number(m[3])};
+ m=s.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/);
+ if(m)return {year:m[3]?Number(m[3]):null,month:Number(m[1]),day:Number(m[2])};
+ return null;
+}
 function dateMatches(value,query){
- const q=String(query||'').trim();if(!q)return true;
- const qm=q.match(/^(\\d{1,2})\\s*[\\/.-]\\s*(\\d{1,2})$/);
- if(!qm)return fmt(value).toLocaleLowerCase().includes(q.toLocaleLowerCase());
- const month=Number(qm[1]),day=Number(qm[2]),s=fmt(value).trim();
- let m=s.match(/(?:^|\\D)\\d{4}\\s*[\\/.-年]\\s*(\\d{1,2})\\s*[\\/.-月]\\s*(\\d{1,2})/);
- if(!m)m=s.match(/^(\\d{1,2})\\s*[\\/.-]\\s*(\\d{1,2})(?:\\s*[\\/.-]\\s*\\d{2,4})?$/);
- if(!m)m=s.match(/^(\\d{4})(\\d{2})(\\d{2})$/);
- if(!m)return false;
- const valueMonth=Number(m.length===4?m[2]:m[1]),valueDay=Number(m.length===4?m[3]:m[2]);
- return valueMonth===month&&valueDay===day;
+ const q=String(query||'').trim();
+ if(!q)return true;
+ const wanted=parseDateParts(q),actual=parseDateParts(value);
+ if(wanted&&actual)return wanted.month===actual.month&&wanted.day===actual.day&&(!wanted.year||wanted.year===actual.year);
+ return fmt(value).toLocaleLowerCase().includes(q.toLocaleLowerCase());
 }
 function normalizeSalesDateInput(){
  const input=$('salesDateSearch'),raw=input.value.trim();
  if(!raw)return;
- let m=raw.match(/^(?:(\\d{4})\\s*[\\/.-]\\s*)?(\\d{1,2})\\s*[\\/.-]\\s*(\\d{1,2})$/);
- if(!m)return;
- let year=m[1]?Number(m[1]):null;
- const month=Number(m[2]),day=Number(m[3]);
- if(month<1||month>12||day<1||day>31)return;
+ const parsed=parseDateParts(raw);
+ if(!parsed||parsed.month<1||parsed.month>12||parsed.day<1||parsed.day>31)return;
+ let year=parsed.year;
  if(!year){
-  const dateCol=findSalesDateColumn(),years=dateCol?[...new Set(state.sales.map(r=>{const hit=fmt(r[dateCol]).match(/^(\\d{4})[\\/.-]/);return hit?Number(hit[1]):null}).filter(Boolean))]:[];
-  const matchingYear=years.find(y=>state.sales.some(r=>dateMatches(r[dateCol],month+'/'+day)&&fmt(r[dateCol]).startsWith(String(y))));
+  const dateCol=findSalesDateColumn();
+  const years=dateCol?[...new Set(state.sales.map(r=>parseDateParts(r[dateCol])?.year).filter(Boolean))]:[];
+  const matchingYear=years.find(y=>state.sales.some(r=>{const d=parseDateParts(r[dateCol]);return d&&d.year===y&&d.month===parsed.month&&d.day===parsed.day}));
   year=matchingYear||years.sort((a,b)=>b-a)[0]||new Date().getFullYear();
  }
- const test=new Date(year,month-1,day);
- if(test.getFullYear()!==year||test.getMonth()!==month-1||test.getDate()!==day)return;
- input.value=year+'/'+String(month).padStart(2,'0')+'/'+String(day).padStart(2,'0');
+ const test=new Date(year,parsed.month-1,parsed.day);
+ if(test.getFullYear()!==year||test.getMonth()!==parsed.month-1||test.getDate()!==parsed.day)return;
+ input.value=year+'/'+String(parsed.month).padStart(2,'0')+'/'+String(parsed.day).padStart(2,'0');
 }
 function buildMasterPickers(){
  const dateArea=$('salesDatePickerArea');
